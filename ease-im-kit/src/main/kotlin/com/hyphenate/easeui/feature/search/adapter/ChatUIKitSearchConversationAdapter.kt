@@ -1,8 +1,5 @@
 package com.hyphenate.easeui.feature.search.adapter
 
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +8,7 @@ import coil.load
 import com.hyphenate.easeui.R
 import com.hyphenate.easeui.base.ChatUIKitBaseRecyclerViewAdapter
 import com.hyphenate.easeui.common.extensions.getDisplayInfo
+import com.hyphenate.easeui.common.extensions.highlightTargetText
 import com.hyphenate.easeui.databinding.UikitLayoutGroupSelectContactBinding
 import com.hyphenate.easeui.model.ChatUIKitConversation
 import com.hyphenate.easeui.model.isChatRoom
@@ -54,20 +52,10 @@ class ChatUIKitSearchConversationAdapter: ChatUIKitBaseRecyclerViewAdapter<ChatU
                         }
                     }
 
-                    val title  = tvName.text.toString().trim()
-                    val spannableString = SpannableString(title)
-                    query.let {
-                        val startIndex = title.indexOf(it, ignoreCase = true)
-                        if (startIndex != -1) {
-                            val endIndex = startIndex + it.length
-                            spannableString.setSpan(
-                                ForegroundColorSpan(ContextCompat.getColor(binding.root.context, R.color.ease_color_primary)),
-                                startIndex, endIndex,
-                                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                            )
-                            tvName.text = spannableString
-                        }
-                    }
+                    tvName.text = displayInfo.name.trim().highlightTargetText(
+                        query,
+                        ContextCompat.getColor(binding.root.context, R.color.ease_color_primary)
+                    )
                 }
             }
         }

@@ -109,6 +109,48 @@ interface IGroupRequest : IAttachView {
     )
 
     /**
+     * Set or cancel group admin
+     * @param groupId
+     * @param memberId
+     * @param isAdmin Whether to set the member as an admin.
+     */
+    fun setChatGroupAdmin(
+        groupId: String,
+        memberId: String,
+        isAdmin: Boolean,
+    )
+
+    /**
+     * Update group announcement
+     * @param groupId
+     * @param announcement
+     */
+    fun updateGroupAnnouncement(
+        groupId: String,
+        announcement: String,
+    )
+
+    /**
+     * Fetch group announcement
+     * @param groupId
+     */
+    fun fetchGroupAnnouncement(groupId: String)
+
+    /**
+     * Pin or unpin the group conversation.
+     * @param conversationId The conversation id.
+     * @param isPinned Whether to pin the conversation.
+     */
+    fun pinGroupConversation(conversationId: String, isPinned: Boolean)
+
+    /**
+     * Update whether group members are allowed to invite users to the group.
+     * @param groupId The group id.
+     * @param allowInvites Whether members are allowed to invite users.
+     */
+    fun updateGroupAllowInvites(groupId: String, allowInvites: Boolean)
+
+    /**
      * Get Group member attributes
      * @param groupId
      * @param userList

@@ -93,7 +93,6 @@
     <string name="em_login_cancel_account_subtitle">注销后账户不可恢复，您将无法使用本账户添加、发送任何消息。本账户所记录的个人信息(包括不限于头像、用户名等)、与账户有关的信息数据(包括不限于联系人、创建的会话、会话详情等)都将无法找回。</string>
 
     <string name="em_main_add_contact_success">请求已发送</string>
-    <string name="em_main_add_contact_not_found">用户不存在</string>
 
     <string name="message_forward_success">消息转发成功</string>
     <string name="message_forward_fail">消息转发失败</string>
@@ -111,6 +110,7 @@
     <string name="main_about_me_information_edit_picture">是否需要编辑图片?</string>
     <string name="main_about_me_information_edit_nick_name">昵称</string>
     <string name="main_about_me_information_change_name_count">%1$d/32</string>
+    <string name="main_about_me_information_change_sign_count">%1$d/256</string>
     <string name="main_information_checked_model">当前模式下不支持上传头像</string>
 
     <string name="main_about_me_currency">通用</string>
@@ -149,8 +149,8 @@
     <string name="main_about_me_privacy">隐私</string>
     <string name="main_about_me_privacy_policy">隐私政策</string>
     <string name="main_about_me_terms_of_service">服务条款</string>
-    <string name="main_about_me_third_party_data">第三方信息数据共享</string>
-    <string name="main_about_me_personal_data_collection">个人数据收集清单</string>
+    <string name="main_about_me_third_party_data">第三方信息共享</string>
+    <string name="main_about_me_personal_data_collection">个人信息收集清单</string>
     <string name="main_about_me_registration_number">备案号</string>
     <string name="main_about_me_registration_number_content">京ICP备2023000793号-10A</string>
 
@@ -185,6 +185,7 @@
     <string name="main_about_me_sdk_version">SDK 版本</string>
     <string name="main_about_me_uikit_version">UIKit 版本</string>
     <string name="main_about_me_policies">隐私与协议</string>
+    <string name="main_about_me_privacy_title">隐私协议</string>
     <string name="main_about_me_block">黑名单</string>
     <string name="main_about_me_information_sign">签名</string>
     <string name="main_about_me_information_edit_sign">编辑签名</string>
@@ -202,7 +203,7 @@
     <!-- contact detail -->
     <string name="detail_item_audio">音频通话</string>
     <string name="detail_item_video">视频通话</string>
-    <string name="demo_add_contact_not_exist">此用户不存在</string>
+    <string name="demo_add_contact_not_exist">未找到该用户</string>
     <string name="demo_add_contact_already_exist">该用户已是好友</string>
     <string name="demo_contact_added_notify">你已添加 %1$s 为联系人.</string>
 

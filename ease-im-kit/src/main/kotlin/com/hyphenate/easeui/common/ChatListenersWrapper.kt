@@ -1,6 +1,7 @@
 package com.hyphenate.easeui.common
 
 import com.hyphenate.EMMultiDeviceListener.CONTACT_ACCEPT
+import com.hyphenate.EMMultiDeviceListener.CONTACT_DECLINE
 import com.hyphenate.EMMultiDeviceListener.CONTACT_REMOVE
 import com.hyphenate.EMMultiDeviceListener.GROUP_CREATE
 import com.hyphenate.EMMultiDeviceListener.GROUP_DESTROY
@@ -10,6 +11,7 @@ import com.hyphenate.chat.EMContact
 import com.hyphenate.chat.EMOptions.EMDataSyncType
 import com.hyphenate.chat.EMUserInfoManagerListener
 import com.hyphenate.easeui.ChatUIKitClient
+import com.hyphenate.easeui.R
 import com.hyphenate.easeui.common.bus.ChatUIKitFlowBus
 import com.hyphenate.easeui.common.extensions.createUnsentMessage
 import com.hyphenate.easeui.common.extensions.getUserInfo
@@ -24,11 +26,13 @@ import com.hyphenate.easeui.feature.invitation.helper.RequestMsgHelper
 import com.hyphenate.easeui.interfaces.OnEventResultListener
 import com.hyphenate.easeui.model.ChatUIKitDataSyncEvent
 import com.hyphenate.easeui.model.ChatUIKitEvent
+import com.hyphenate.easeui.model.ChatUIKitProfile
 import com.hyphenate.easeui.model.toUIKitEventType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Collections
+import java.util.UUID
 import kotlin.collections.filter
 import kotlin.collections.map
 
@@ -47,6 +51,7 @@ internal class ChatListenersWrapper : ChatConnectionListener, ChatMessageListene
     private val chatMultiDeviceListener = Collections.synchronizedList(mutableListOf<ChatMultiDeviceListener>())
     private val eventResultListener = Collections.synchronizedList(mutableListOf<OnEventResultListener>())
     private val chatThreadChangeListener = Collections.synchronizedList(mutableListOf<ChatThreadChangeListener>())
+    private val recentAdminNotices = mutableMapOf<String, Pair<Boolean, Long>>()
 
     fun addListeners(){
         ChatClient.getInstance().addConnectionListener(this)
@@ -82,6 +87,7 @@ internal class ChatListenersWrapper : ChatConnectionListener, ChatMessageListene
         chatRoomChangeListener.clear()
         chatMultiDeviceListener.clear()
         chatThreadChangeListener.clear()
+        recentAdminNotices.clear()
     }
 
     fun addConnectionListener(listener: ChatConnectionListener){
@@ -643,6 +649,7 @@ internal class ChatListenersWrapper : ChatConnectionListener, ChatMessageListene
     }
 
     override fun onAdminAdded(groupId: String?, administrator: String?) {
+        insertGroupAdminNotice(groupId, administrator, true)
         chatGroupChangeListener.let {
             for (groupListener in it) {
                 try {
@@ -655,6 +662,7 @@ internal class ChatListenersWrapper : ChatConnectionListener, ChatMessageListene
     }
 
     override fun onAdminRemoved(groupId: String?, administrator: String?) {
+        insertGroupAdminNotice(groupId, administrator, false)
         chatGroupChangeListener.let {
             for (groupListener in it) {
                 try {
@@ -662,6 +670,81 @@ internal class ChatListenersWrapper : ChatConnectionListener, ChatMessageListene
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
+            }
+        }
+    }
+
+    /**
+     * 在群会话中插入管理员变更灰条，并对相同事件的短时间重复回调去重。
+     */
+    private fun insertGroupAdminNotice(groupId: String?, administrator: String?, added: Boolean) {
+        if (groupId.isNullOrEmpty()) return
+        if (administrator.isNullOrEmpty()) return
+        val gid = groupId
+        val admin = administrator
+        val context = ChatUIKitClient.getContext() ?: return
+        context.mainScope().launch {
+            val currentUser = ChatClient.getInstance().currentUser ?: ""
+            val now = System.currentTimeMillis()
+            recentAdminNotices.entries.removeAll { now - it.value.second >= 10_000 }
+            val key = "$currentUser/$gid/$admin"
+            if (recentAdminNotices[key]?.first == added) return@launch
+
+            val nickname = ChatUIKitProfile.getGroupMember(gid, admin)?.getRemarkOrName()
+                ?.takeIf { it.isNotEmpty() && it != admin }
+                ?: admin
+            val content = if (admin.equals(currentUser, ignoreCase = true)) {
+                context.getString(if (added) R.string.uikit_group_admin_notice_self_added else R.string.uikit_group_admin_notice_self_removed)
+            } else {
+                context.getString(if (added) R.string.uikit_group_admin_notice_added else R.string.uikit_group_admin_notice_removed, nickname)
+            }
+            val message = ChatMessage.createReceiveMessage(ChatMessageType.CUSTOM).apply {
+                msgId = "group-admin-" + UUID.randomUUID().toString()
+                from = admin
+                to = gid
+                chatType = ChatType.GroupChat
+                val body = ChatCustomMessageBody(ChatUIKitConstant.MESSAGE_CUSTOM_ALERT)
+                body.params = mutableMapOf(
+                    ChatUIKitConstant.MESSAGE_CUSTOM_ALERT_TYPE to ChatUIKitConstant.GROUP_ADMIN_CHANGED,
+                    ChatUIKitConstant.MESSAGE_CUSTOM_ALERT_CONTENT to content
+                )
+                this.body = body
+                setStatus(ChatMessageStatus.SUCCESS)
+            }
+            ChatClient.getInstance().chatManager().saveMessage(message)
+            recentAdminNotices[key] = added to now
+            ChatUIKitFlowBus.with<ChatUIKitEvent>(ChatUIKitEvent.EVENT.ADD.name)
+                .post(context.mainScope(), ChatUIKitEvent(ChatUIKitEvent.EVENT.ADD.name, ChatUIKitEvent.TYPE.MESSAGE, message.msgId))
+
+            if (!admin.equals(currentUser, ignoreCase = true) && nickname == admin) {
+                updateGroupAdminNoticeNickname(message, gid, admin, added)
+            }
+        }
+    }
+
+    private fun updateGroupAdminNoticeNickname(
+        message: ChatMessage,
+        groupId: String,
+        administrator: String,
+        added: Boolean
+    ) {
+        ChatUIKitClient.getUserProvider()?.fetchUsers(listOf(administrator)) { profiles ->
+            val context = ChatUIKitClient.getContext() ?: return@fetchUsers
+            context.mainScope().launch {
+                val cachedName = ChatUIKitProfile.getGroupMember(groupId, administrator)
+                    ?.getRemarkOrName()
+                val fetchedName = profiles.firstOrNull { it.id == administrator }?.getRemarkOrName()
+                val nickname = listOf(cachedName, fetchedName).firstOrNull {
+                    !it.isNullOrEmpty() && it != administrator
+                } ?: return@launch
+                val body = message.body as? ChatCustomMessageBody ?: return@launch
+                body.params[ChatUIKitConstant.MESSAGE_CUSTOM_ALERT_CONTENT] = context.getString(
+                    if (added) R.string.uikit_group_admin_notice_added else R.string.uikit_group_admin_notice_removed,
+                    nickname
+                )
+                ChatClient.getInstance().chatManager().updateMessage(message)
+                ChatUIKitFlowBus.with<ChatUIKitEvent>(ChatUIKitEvent.EVENT.UPDATE.name)
+                    .post(context.mainScope(), ChatUIKitEvent(ChatUIKitEvent.EVENT.UPDATE.name, ChatUIKitEvent.TYPE.MESSAGE, message.msgId))
             }
         }
     }
@@ -1289,14 +1372,44 @@ internal class ChatListenersWrapper : ChatConnectionListener, ChatMessageListene
                     }
                 }
                 CONTACT_ACCEPT -> {
+                    updateDefaultContactRequestStatus(target, InviteMessageStatus.AGREED)
                     ChatUIKitClient.getContext()?.let {
                         ChatUIKitFlowBus.withStick<ChatUIKitEvent>(ChatUIKitEvent.EVENT.ADD.name)
                             .post(it.mainScope(), ChatUIKitEvent(ChatUIKitEvent.EVENT.ADD.name, ChatUIKitEvent.TYPE.CONTACT))
                     }
                 }
+                CONTACT_DECLINE -> {
+                    updateDefaultContactRequestStatus(target, InviteMessageStatus.BEREFUSED)
+                }
                 else -> {}
             }
 
+        }
+    }
+
+    /**
+     * 将指定用户处于待处理状态的好友申请更新为已通过或已拒绝，保留历史记录。
+     * 用于多端同步：另一端同意/拒绝好友申请后，本地“新请求”列表同步对应状态。
+     */
+    private fun updateDefaultContactRequestStatus(username: String?, status: InviteMessageStatus) {
+        if (username.isNullOrEmpty()) return
+        val manager = ChatUIKitNotificationMsgManager.getInstance()
+        val allRequestMessage = manager.getAllNotifyMessage()
+        var changed = false
+        allRequestMessage.forEach { msg ->
+            if (msg.ext()[ChatUIKitConstant.SYSTEM_MESSAGE_FROM] == username &&
+                msg.ext()[ChatUIKitConstant.SYSTEM_MESSAGE_STATUS] == InviteMessageStatus.BEINVITEED.name
+            ) {
+                msg.setAttribute(ChatUIKitConstant.SYSTEM_MESSAGE_STATUS, status.name)
+                manager.updateMessage(msg)
+                changed = true
+            }
+        }
+        if (changed) {
+            ChatUIKitClient.getContext()?.let {
+                ChatUIKitFlowBus.withStick<ChatUIKitEvent>(ChatUIKitEvent.EVENT.ADD.name)
+                    .post(it.mainScope(), ChatUIKitEvent(ChatUIKitEvent.EVENT.ADD.name, ChatUIKitEvent.TYPE.NOTIFY))
+            }
         }
     }
 

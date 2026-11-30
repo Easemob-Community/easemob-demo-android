@@ -9,16 +9,7 @@
     <com.hyphenate.easeui.widget.ChatUIKitTitleBar
         android:id="@+id/title_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
-        android:id="@+id/item_privacy_policy"
-        app:arrowItemTitle="@string/main_about_me_privacy_policy"
-        app:arrowItemShowAvatar="false"
-        style="@style/main_about_me_arrow_item"
-        android:layout_width="match_parent"
-        android:layout_height="54dp" />
+        android:layout_height="@dimen/ease_toolbar_height" />
 
     <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
         android:id="@+id/item_terms_of_service"

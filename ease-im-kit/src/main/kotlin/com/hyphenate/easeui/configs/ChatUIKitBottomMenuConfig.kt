@@ -169,23 +169,20 @@ val defaultGroupBottomSheetItemVisible = booleanArrayOf(true)
 val defaultGroupBottomSheetItemOrder = intArrayOf( 0 )
 
 
-val defaultGroupOwnerBottomSheetItemDrawables = intArrayOf(-1,-1)
+val defaultGroupOwnerBottomSheetItemDrawables = intArrayOf(-1)
 
 val defaultGroupOwnerBottomSheetItemIds = intArrayOf(
-    R.id.bottom_sheet_item_change_owner,
     R.id.bottom_sheet_item_destroy_group,
 )
 
 val defaultGroupOwnerBottomSheetItemString = intArrayOf(
-    R.string.uikit_group_detail_change_owner,
     R.string.uikit_group_detail_destroy
 )
 
 val defaultGroupOwnerBottomSheetItemColor = intArrayOf(
-    R.color.ease_color_primary,
     R.color.ease_color_error
 )
 
-val defaultGroupOwnerBottomSheetItemVisible = booleanArrayOf(true,true)
+val defaultGroupOwnerBottomSheetItemVisible = booleanArrayOf(true)
 
-val defaultGroupOwnerBottomSheetItemOrder = intArrayOf( 0,0 )
+val defaultGroupOwnerBottomSheetItemOrder = intArrayOf( 0 )

@@ -100,7 +100,7 @@ suspend fun ChatUIKitNotificationMsgManager.refuseInviteAction(context: Context,
                 }
                 else -> {}
             }
-            msg.setAttribute(ChatUIKitConstant.SYSTEM_MESSAGE_STATUS, InviteMessageStatus.AGREED.name)
+            msg.setAttribute(ChatUIKitConstant.SYSTEM_MESSAGE_STATUS, InviteMessageStatus.BEREFUSED.name)
             msg.setAttribute(ChatUIKitConstant.SYSTEM_MESSAGE_REASON, message)
             val body = ChatTextMessageBody(message)
             msg.body = body

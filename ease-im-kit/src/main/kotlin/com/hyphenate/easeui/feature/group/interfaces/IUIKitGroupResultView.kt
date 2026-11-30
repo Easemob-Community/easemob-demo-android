@@ -124,6 +124,60 @@ interface IUIKitGroupResultView: IControlDataView {
     fun changeChatGroupOwnerFail(code: Int, error: String){}
 
     /**
+     * Set or cancel group admin successfully
+     * @param group The latest group info.
+     */
+    fun setChatGroupAdminSuccess(group: ChatGroup){}
+
+    /**
+     * Failed to set or cancel group admin
+     */
+    fun setChatGroupAdminFail(code: Int, error: String){}
+
+    /**
+     * Update group announcement successfully
+     */
+    fun updateGroupAnnouncementSuccess(){}
+
+    /**
+     * Failed to update group announcement
+     */
+    fun updateGroupAnnouncementFail(code: Int, error: String){}
+
+    /**
+     * Fetch group announcement successfully
+     * @param announcement The announcement of the group.
+     */
+    fun fetchGroupAnnouncementSuccess(announcement: String){}
+
+    /**
+     * Failed to fetch group announcement
+     */
+    fun fetchGroupAnnouncementFail(code: Int, error: String){}
+
+    /**
+     * Pin or unpin the group conversation successfully.
+     * @param isPinned Whether the conversation is pinned.
+     */
+    fun pinGroupConversationSuccess(isPinned: Boolean){}
+
+    /**
+     * Failed to pin or unpin the group conversation.
+     */
+    fun pinGroupConversationFail(code: Int, error: String?){}
+
+    /**
+     * Update whether members are allowed to invite users successfully.
+     * @param allowInvites Whether members are allowed to invite users.
+     */
+    fun updateGroupAllowInvitesSuccess(allowInvites: Boolean){}
+
+    /**
+     * Failed to update whether members are allowed to invite users.
+     */
+    fun updateGroupAllowInvitesFail(code: Int, error: String?){}
+
+    /**
      * Get group member attribute successfully
      * @param userId
      * @param attributes

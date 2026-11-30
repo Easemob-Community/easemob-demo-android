@@ -3,6 +3,7 @@ package com.hyphenate.chatdemo.ui.me
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputFilter
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import androidx.core.content.ContextCompat
@@ -15,6 +16,9 @@ import com.hyphenate.easeui.model.ChatUIKitProfile
 open class EditUserNicknameActivity:ChatUIKitBaseActivity<DemoActivityMeInformationEditBinding>() {
     var selfProfile:ChatUIKitProfile? = null
     private var newName:String = ""
+
+    protected open val editMaxLength: Int = 32
+    protected open val editCountStringRes: Int = R.string.main_about_me_information_change_name_count
 
     companion object{
         protected const val RESULT_REFRESH = "isRefresh"
@@ -42,12 +46,13 @@ open class EditUserNicknameActivity:ChatUIKitBaseActivity<DemoActivityMeInformat
             showKeyboard(etName)
         }
         binding.inputNameCount.text = resources.getString(
-            R.string.main_about_me_information_change_name_count
+            editCountStringRes
             ,selfProfile?.name?.length ?: 0)
     }
 
     open fun initListener(){
         binding.titleBar.setNavigationOnClickListener { mContext.onBackPressed() }
+        binding.etName.filters = arrayOf(InputFilter.LengthFilter(editMaxLength))
         binding.etName.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
@@ -61,10 +66,10 @@ open class EditUserNicknameActivity:ChatUIKitBaseActivity<DemoActivityMeInformat
                 val length = s.toString().trim().length
                 if (length == 0){
                     binding.inputNameCount.text =
-                        resources.getString(R.string.main_about_me_information_change_name_count, 0)
+                        resources.getString(editCountStringRes, 0)
                 }else{
                     binding.inputNameCount.text =
-                        resources.getString(R.string.main_about_me_information_change_name_count, length)
+                        resources.getString(editCountStringRes, length)
 
                 }
                 updateSaveView(binding.etName.text.length)

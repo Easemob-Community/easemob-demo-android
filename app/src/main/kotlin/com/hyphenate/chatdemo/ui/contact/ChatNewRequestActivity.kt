@@ -1,7 +1,9 @@
 package com.hyphenate.chatdemo.ui.contact
 
 import androidx.lifecycle.ViewModelProvider
+import com.hyphenate.chatdemo.R
 import com.hyphenate.chatdemo.viewmodel.ChatContactViewModel
+import com.hyphenate.easeui.common.ChatError
 import com.hyphenate.easeui.common.extensions.showToast
 import com.hyphenate.easeui.feature.invitation.ChatUIKitNewRequestsActivity
 
@@ -14,10 +16,14 @@ class ChatNewRequestActivity : ChatUIKitNewRequestsActivity(){
     }
 
     override fun addContactFail(code: Int, error: String) {
-        if (code == 200 ){
-            mContext.showToast(error)
-        }else if (code == 404){
-            mContext.showToast(error)
+        val message = when (code) {
+            ChatError.USER_NOT_FOUND -> getString(R.string.demo_add_contact_not_exist)
+            ChatError.USER_ALREADY_EXIST -> getString(R.string.demo_add_contact_already_exist)
+            404 -> getString(R.string.demo_add_contact_not_exist)
+            else -> error
+        }
+        if (message.isNotEmpty()) {
+            mContext.showToast(message)
         }
     }
 

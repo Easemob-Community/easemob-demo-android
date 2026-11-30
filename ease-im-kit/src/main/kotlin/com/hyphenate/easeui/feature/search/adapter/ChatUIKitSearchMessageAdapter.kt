@@ -4,17 +4,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import coil.load
 import com.hyphenate.easeui.R
 import com.hyphenate.easeui.base.ChatUIKitBaseRecyclerViewAdapter
 import com.hyphenate.easeui.common.ChatMessage
 import com.hyphenate.easeui.common.ChatMessageType
+import com.hyphenate.easeui.common.ChatType
 import com.hyphenate.easeui.common.extensions.getEmojiText
 import com.hyphenate.easeui.common.extensions.getMessageDigest
 import com.hyphenate.easeui.common.extensions.getTextHeight
 import com.hyphenate.easeui.common.extensions.highlightTargetText
-import com.hyphenate.easeui.common.extensions.loadAvatar
-import com.hyphenate.easeui.common.extensions.loadNickname
+import com.hyphenate.easeui.common.extensions.resolveConversationDisplayInfo
 import com.hyphenate.easeui.databinding.UikitLayoutGroupSelectContactBinding
+import com.hyphenate.easeui.feature.chat.enums.ChatUIKitType
 
 class ChatUIKitSearchMessageAdapter: ChatUIKitBaseRecyclerViewAdapter<ChatMessage>() {
     private var query : String = ""
@@ -43,9 +45,26 @@ class ChatUIKitSearchMessageAdapter: ChatUIKitBaseRecyclerViewAdapter<ChatMessag
                     tvSubtitle.text = item.getMessageDigest(itemView.context)
                         .getEmojiText(itemView.context, tvSubtitle.getTextHeight())
 
-                    item.run {
-                        emPresence.getUserAvatar().loadAvatar(this)
-                        tvName.loadNickname(this)
+                    // Show the conversation info (group name for group chat, peer name
+                    // for single chat) instead of the sender info.
+                    val chatType = when (item.chatType) {
+                        ChatType.GroupChat -> ChatUIKitType.GROUP_CHAT
+                        ChatType.ChatRoom -> ChatUIKitType.CHATROOM
+                        else -> ChatUIKitType.SINGLE_CHAT
+                    }
+                    val displayInfo = resolveConversationDisplayInfo(item.conversationId(), chatType)
+                    val placeholderRes = when (chatType) {
+                        ChatUIKitType.GROUP_CHAT -> R.drawable.uikit_default_group_avatar
+                        ChatUIKitType.CHATROOM -> R.drawable.ease_default_chatroom_avatar
+                        else -> R.drawable.uikit_default_avatar
+                    }
+                    emPresence.setUserAvatarData(avatar = placeholderRes, nickname = null)
+                    tvName.text = displayInfo.name
+                    if (displayInfo.avatar.isNullOrEmpty().not()) {
+                        emPresence.getUserAvatar().load(displayInfo.avatar) {
+                            placeholder(placeholderRes)
+                            error(placeholderRes)
+                        }
                     }
 
                     if (item.type == ChatMessageType.TXT) {

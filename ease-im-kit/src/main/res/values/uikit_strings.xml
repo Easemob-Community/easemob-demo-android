@@ -32,6 +32,8 @@
     <string name="uikit_chat_were_mentioned_all">[@All]</string>
 
     <string name="uikit_search_conversation_hint">Search</string>
+    <string name="uikit_search_section_conversation">Conversations</string>
+    <string name="uikit_search_section_message">Messages</string>
 
     <string name="uikit_conversation_menu_action_more">More</string>
     <string name="uikit_conversation_title">Chat</string>
@@ -180,6 +182,10 @@
     <string name="uikit_chat_new_conversation">New Chat</string>
     <string name="uikit_chat_new_group_created">Group chat created, %1$s joined</string>
     <string name="uikit_chat_new_group_welcome">Group %1$s has been created.</string>
+    <string name="uikit_group_admin_notice_added">%1$s was added as a group admin</string>
+    <string name="uikit_group_admin_notice_removed">%1$s was removed as a group admin</string>
+    <string name="uikit_group_admin_notice_self_added">You were added as a group admin</string>
+    <string name="uikit_group_admin_notice_self_removed">You were removed as a group admin</string>
 
     <!-- conversation menu -->
     <string name="uikit_conv_menu_item_silent">Mute</string>
@@ -224,6 +230,7 @@
     <string name="uikit_invitation_reason">Request to add you as a contact.</string>
     <string name="uikit_invitation_action_add">Add</string>
     <string name="uikit_invitation_action_added">Added</string>
+    <string name="uikit_invitation_action_refused">Declined</string>
     <string name="contact_listener_onFriendRequestDeclined">%1$s has declined your friend request</string>
     <string name="contact_listener_onFriendRequestAccepted">Your friend request has been accepted</string>
 
@@ -245,6 +252,8 @@
     <string name="uikit_group_detail_my_notes">My Alias in the Group</string>
     <string name="uikit_group_detail_group_name">Group Name</string>
     <string name="uikit_group_detail_group_id">ID: %1$s</string>
+    <string name="uikit_group_detail_title">Group Details</string>
+    <string name="uikit_group_detail_group_id_title">Group ID</string>
     <string name="uikit_group_detail_group_describe">Group Description</string>
     <string name="uikit_group_detail_change_owner">Transfer Ownership</string>
     <string name="uikit_group_detail_destroy">Disband Group</string>
@@ -257,13 +266,31 @@
     <string name="uikit_group_change_name">Group Name</string>
     <string name="uikit_group_change_name_count">%1$d/32</string>
     <string name="uikit_group_change_describe">Group Description</string>
-    <string name="uikit_group_change_describe_count">%1$d/512</string>
+    <string name="uikit_group_change_describe_count">%1$d/256</string>
+    <string name="uikit_group_change_attribute_count">%1$d/64</string>
     <string name="uikit_group_change_save">Done</string>
     <string name="uikit_group_change_owner_title">Transfer Ownership</string>
     <string name="uikit_group_change_owner">Transfer group ownership to "%1$s"?</string>
     <string name="uikit_group_remove_members">Are you sure to delete %1$s group members?</string>
     <string name="uikit_group_remove_members_2">Are you sure such as "%1$s" to delete group members?</string>
     <string name="uikit_group_remove_members_more_than_3">Are you sure such as "%1$s" to delete %2$d group members?</string>
+    <string name="uikit_group_detail_group_announcement">Group Announcement</string>
+    <string name="uikit_group_detail_search_history">Search Chat History</string>
+    <string name="uikit_group_detail_pin_conversation">Pin Conversation</string>
+    <string name="uikit_group_detail_set_admin">Group Admins</string>
+    <string name="uikit_group_detail_management_title">Group Management</string>
+    <string name="uikit_group_detail_allow_invites">Allow members to invite others</string>
+    <string name="uikit_group_detail_view_all_members">View All</string>
+    <string name="uikit_group_set_admin_dialog">Set "%1$s" as a group admin?</string>
+    <string name="uikit_group_remove_admin_dialog">Remove "%1$s" from group admins?</string>
+    <string name="uikit_group_management_owner">Owner</string>
+    <string name="uikit_group_management_admins">Admins</string>
+    <string name="uikit_group_management_add_admin">Add Admin</string>
+    <string name="uikit_group_management_no_admins">No admins</string>
+    <string name="uikit_group_detail_owner_edit_only">Only the group owner can edit the group name.</string>
+    <string name="uikit_group_detail_admin_edit_only">Only the group owner or admins can edit the group announcement.</string>
+    <string name="uikit_group_detail_add_member">Add Members</string>
+    <string name="uikit_group_detail_remove_member">Remove Members</string>
 
     <string name="menu_thread_topic">Topic</string>
 

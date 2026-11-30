@@ -9,7 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import coil.load
+import androidx.recyclerview.widget.GridLayoutManager
 import com.hyphenate.easeui.ChatUIKitClient
 import com.hyphenate.easeui.R
 import com.hyphenate.easeui.feature.chat.activities.UIKitChatActivity
@@ -23,16 +23,18 @@ import com.hyphenate.easeui.common.ChatUIKitConstant
 import com.hyphenate.easeui.common.enums.ChatUIKitGroupMemberType
 import com.hyphenate.easeui.common.bus.ChatUIKitFlowBus
 import com.hyphenate.easeui.common.dialog.CustomDialog
+import com.hyphenate.easeui.common.extensions.isAdmin
 import com.hyphenate.easeui.common.extensions.isOwner
 import com.hyphenate.easeui.common.extensions.mainScope
+import com.hyphenate.easeui.common.extensions.showToast
+import com.hyphenate.easeui.common.extensions.toUser
 import com.hyphenate.easeui.configs.ChatUIKitBottomMenuConfig
 import com.hyphenate.easeui.configs.ChatUIKitDetailMenuConfig
-import com.hyphenate.easeui.configs.setAvatarStyle
 import com.hyphenate.easeui.databinding.UikitLayoutGroupDetailsBinding
 import com.hyphenate.easeui.common.dialog.SimpleListSheetDialog
-import com.hyphenate.easeui.common.extensions.dpToPx
 import com.hyphenate.easeui.common.extensions.hasRoute
-import com.hyphenate.easeui.feature.contact.adapter.ChatUIKitContactDetailItemAdapter
+import com.hyphenate.easeui.feature.contact.ChatUIKitContactCheckActivity
+import com.hyphenate.easeui.feature.group.adapter.ChatUIKitGroupDetailMemberAdapter
 import com.hyphenate.easeui.feature.group.interfaces.IUIKitGroupResultView
 import com.hyphenate.easeui.feature.chat.enums.ChatUIKitType
 import com.hyphenate.easeui.feature.search.ChatUIKitSearchActivity
@@ -42,6 +44,8 @@ import com.hyphenate.easeui.interfaces.OnMenuItemClickListener
 import com.hyphenate.easeui.interfaces.SimpleListSheetItemClickListener
 import com.hyphenate.easeui.model.ChatUIKitEvent
 import com.hyphenate.easeui.model.ChatUIKitMenuItem
+import com.hyphenate.easeui.model.ChatUIKitProfile
+import com.hyphenate.easeui.model.ChatUIKitUser
 import com.hyphenate.easeui.provider.getSyncProfile
 import com.hyphenate.easeui.viewmodel.group.ChatUIKitGroupViewModel
 import com.hyphenate.easeui.viewmodel.group.IGroupRequest
@@ -54,8 +58,15 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
     private var group: ChatGroup? = null
     protected var groupId: String? = null
     private var dialog: SimpleListSheetDialog? = null
-    private var gridAdapter: ChatUIKitContactDetailItemAdapter? = null
     private var groupViewModel: IGroupRequest? = null
+    private var memberAvatarAdapter: ChatUIKitGroupDetailMemberAdapter? = null
+    private var groupAnnouncement: String = ""
+    private var groupNickname: String = ""
+    private var memberList: MutableList<ChatUIKitUser> = mutableListOf()
+
+    private fun isOwner() = group?.isOwner() == true
+    private fun isAdmin() = group?.isAdmin() == true
+    private fun isManager() = isOwner() || isAdmin()
 
     companion object {
         private const val TAG = "ChatUIKitGroupDetailActivity"
@@ -87,24 +98,61 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
         override fun onSpecificationChanged(group: ChatGroup?) {
             group?.let {
                 if (groupId == it.groupId){
-                    binding.tvSignature.text = it.description
-                    binding.tvName.text = it.groupName
+                    binding.itemGroupName.tvContent?.text = it.groupName
                 }
             }
         }
 
         override fun onAnnouncementChanged(groupId: String?, announcement: String?) {
             if (this@ChatUIKitGroupDetailActivity.groupId == groupId){
-                binding.tvSignature.text = announcement
+                groupAnnouncement = announcement ?: ""
+                updateAnnouncementView()
             }
         }
 
         override fun onOwnerChanged(groupId: String?, newOwner: String?, oldOwner: String?) {
-            if (this@ChatUIKitGroupDetailActivity.groupId == groupId && newOwner == ChatUIKitClient.getCurrentUser()?.id){
+            if (this@ChatUIKitGroupDetailActivity.groupId == groupId){
+                group = ChatClient.getInstance().groupManager().getGroup(groupId)
                 mainScope().launch {
-                    binding.itemSpacing.visibility = View.VISIBLE
-                    binding.itemGroupName.visibility = View.VISIBLE
-                    binding.itemGroupDescribe.visibility = View.VISIBLE
+                    updatePermissionView()
+                }
+            }
+        }
+
+        override fun onAdminAdded(groupId: String?, administrator: String?) {
+            if (this@ChatUIKitGroupDetailActivity.groupId == groupId){
+                group = ChatClient.getInstance().groupManager().getGroup(groupId)
+                mainScope().launch {
+                    updatePermissionView()
+                }
+            }
+        }
+
+        override fun onAdminRemoved(groupId: String?, administrator: String?) {
+            if (this@ChatUIKitGroupDetailActivity.groupId == groupId){
+                group = ChatClient.getInstance().groupManager().getGroup(groupId)
+                mainScope().launch {
+                    updatePermissionView()
+                }
+            }
+        }
+
+        override fun onMembersJoined(groupId: String?, members: List<String>?) {
+            if (this@ChatUIKitGroupDetailActivity.groupId == groupId){
+                group = ChatClient.getInstance().groupManager().getGroup(groupId)
+                mainScope().launch {
+                    updateView()
+                    loadMemberAvatars()
+                }
+            }
+        }
+
+        override fun onMembersExited(groupId: String?, members: List<String>?) {
+            if (this@ChatUIKitGroupDetailActivity.groupId == groupId){
+                group = ChatClient.getInstance().groupManager().getGroup(groupId)
+                mainScope().launch {
+                    updateView()
+                    loadMemberAvatars()
                 }
             }
         }
@@ -143,11 +191,47 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
         initEvent()
     }
 
+    override fun onResume() {
+        super.onResume()
+        fetchGroupNickname()
+    }
+
     protected open fun initView(){
-        ChatUIKitClient.getConfig()?.avatarConfig?.setAvatarStyle(binding.ivGroupAvatar)
+        binding.titleBar.setTitle(getString(R.string.uikit_group_detail_title))
+        initMemberAvatarView()
         initSwitch()
         updateView()
-        initMenu()
+    }
+
+    private fun initMemberAvatarView(){
+        memberAvatarAdapter = ChatUIKitGroupDetailMemberAdapter(groupId)
+        memberAvatarAdapter?.setListener(object : ChatUIKitGroupDetailMemberAdapter.OnMemberActionListener {
+            override fun onMemberClick(user: ChatUIKitUser) {
+                startActivity(ChatUIKitContactCheckActivity.createIntent(this@ChatUIKitGroupDetailActivity,user))
+            }
+
+            override fun onAddMemberClick() {
+                groupId?.let {
+                    startActivity(
+                        ChatUIKitGroupMembersListActivity.createIntent(
+                            this@ChatUIKitGroupDetailActivity,
+                            it, ChatUIKitGroupMemberType.GROUP_MEMBER_ADD)
+                    )
+                }
+            }
+
+            override fun onRemoveMemberClick() {
+                groupId?.let {
+                    startActivity(
+                        ChatUIKitGroupMembersListActivity.createIntent(
+                            this@ChatUIKitGroupDetailActivity,
+                            it, ChatUIKitGroupMemberType.GROUP_MEMBER_REMOVE)
+                    )
+                }
+            }
+        })
+        binding.rvMemberList.layoutManager = GridLayoutManager(this, 4)
+        binding.rvMemberList.adapter = memberAvatarAdapter
     }
 
     private fun initSwitch(){
@@ -159,20 +243,16 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
         }
         binding.switchItemDisturb.setSwitchTarckDrawable(R.drawable.uikit_switch_track_selector)
         binding.switchItemDisturb.setSwitchThumbDrawable(R.drawable.uikit_switch_thumb_selector)
-    }
 
-    private fun initMenu(){
-        val menuData = getDetailItem()?.filter { it.isVisible }?.toMutableList()
-        menuData?.let { ChatUIKitDetailMenuConfig(mContext).sortByOrder(it) }
-        menuData?.let { menu->
-            binding.gvGridview.let {
-                it.horizontalSpacing = 8.dpToPx(this)
-                it.numColumns = menu.size
-                gridAdapter = ChatUIKitContactDetailItemAdapter(this, 1, menu)
-                it.adapter = gridAdapter
-            }
+        val conversation = groupId?.let {
+            ChatClient.getInstance().chatManager().getConversation(it, ChatConversationType.GroupChat)
         }
-        if (menuData.isNullOrEmpty()) binding.functionLayout.visibility = View.GONE
+        binding.switchItemPin.setChecked(conversation?.isPinned == true)
+        binding.switchItemPin.setSwitchTarckDrawable(R.drawable.uikit_switch_track_selector)
+        binding.switchItemPin.setSwitchThumbDrawable(R.drawable.uikit_switch_thumb_selector)
+
+        binding.switchItemAllowInvite.setSwitchTarckDrawable(R.drawable.uikit_switch_track_selector)
+        binding.switchItemAllowInvite.setSwitchThumbDrawable(R.drawable.uikit_switch_thumb_selector)
     }
 
     open fun getDetailItem():MutableList<ChatUIKitMenuItem>?{
@@ -192,13 +272,17 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
             }
             true
         }
-        binding.itemMemberList.setOnClickListener(this)
+        binding.tvViewAll.setOnClickListener(this)
+        binding.searchBar.setOnClickListener(this)
         binding.switchItemDisturb.setOnCheckedChangeListener(this)
+        binding.switchItemPin.setOnCheckedChangeListener(this)
         binding.itemClear.setOnClickListener(this)
+        binding.itemGroupId.setOnClickListener(this)
         binding.itemGroupName.setOnClickListener(this)
         binding.itemGroupDescribe.setOnClickListener(this)
-        binding.tvNumber.setOnClickListener(this)
-        gridAdapter?.setContactDetailItemClickListener(this)
+        binding.itemGroupNickname.setOnClickListener(this)
+        binding.itemGroupManagement.setOnClickListener(this)
+        binding.itemSearchHistory.setOnClickListener(this)
     }
 
     protected open fun initEvent() {
@@ -216,9 +300,10 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
             if (it.isGroupChange && it.message == groupId) {
                 group = ChatClient.getInstance().groupManager().getGroup(groupId)
                 if (it.event == ChatUIKitConstant.EVENT_UPDATE_GROUP_OWNER){
-                    binding.itemSpacing.visibility = View.GONE
-                    binding.itemGroupName.visibility = View.GONE
-                    binding.itemGroupDescribe.visibility = View.GONE
+                    updatePermissionView()
+                }else if (it.event == ChatUIKitConstant.EVENT_UPDATE_GROUP_ANNOUNCEMENT){
+                    groupId?.let { gid -> groupViewModel?.fetchGroupAnnouncement(gid) }
+                    updateView()
                 }else{
                     updateView()
                 }
@@ -227,7 +312,6 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
         ChatUIKitFlowBus.with<ChatUIKitEvent>(ChatUIKitEvent.EVENT.REMOVE + ChatUIKitEvent.TYPE.GROUP + ChatUIKitEvent.TYPE.CONTACT).register(this) {
             if (it.isGroupChange && it.message == groupId) {
                 group = ChatClient.getInstance().groupManager().getGroup(groupId)
-                binding.itemMemberList.tvContent?.text = group?.memberCount?.toString()
             }
         }
     }
@@ -242,6 +326,15 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
         groupViewModel?.attachView(this)
 
         fetchGroupDetail()
+        groupId?.let { groupViewModel?.fetchGroupAnnouncement(it) }
+        loadMemberAvatars()
+        fetchGroupNickname()
+    }
+
+    private fun loadMemberAvatars() {
+        groupId?.let {
+            groupViewModel?.fetchGroupMemberFromService(it)
+        }
     }
 
     private fun fetchGroupDetail() {
@@ -261,38 +354,40 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
     }
 
     private fun updateView(){
-        binding.tvName.text = group?.groupName ?: groupId
-        binding.tvNumber.text = resources.getString(R.string.uikit_group_detail_group_id, group?.groupId ?: groupId)
-        group?.description?.let {
-            if (it.isNotEmpty()){
-                binding.tvSignature.visibility = View.VISIBLE
-                binding.tvSignature.text = group?.description
-            }else{
-                binding.tvSignature.visibility = View.GONE
+        binding.itemGroupId.tvContent?.text = group?.groupId ?: groupId
+        binding.itemGroupName.tvContent?.text = group?.groupName
+        updateAnnouncementView()
+        updatePermissionView()
+    }
+
+    private fun updateAnnouncementView() {
+        binding.itemGroupDescribe.tvContent?.text = groupAnnouncement
+    }
+
+    /**
+     * Update the views whose visibility depends on the current user's role:
+     * 1. Member area: the add/remove buttons are only visible to the group owner/admins.
+     * 2. Group management section: only visible to the group owner/admins.
+     * 3. Allow members to invite others: only visible to the owner of a private group.
+     */
+    private fun updatePermissionView(){
+        // Member area: add/remove actions.
+        memberAvatarAdapter?.setActionsVisible(isManager(), isManager())
+
+        // Group management entrance, only visible to the group owner/admins.
+        binding.itemGroupManagement.visibility = if (isManager()) View.VISIBLE else View.GONE
+
+        // Allow members to invite others, only visible to the owner of a private group.
+        binding.switchItemAllowInvite.visibility =
+            if (isOwner() && group?.isPublic == false && group?.isDisabled == false) {
+                View.VISIBLE
+            } else {
+                View.GONE
             }
-        }
-        binding.itemMemberList.tvContent?.text = group?.memberCount?.toString()
-        ChatUIKitClient.getGroupProfileProvider()?.getSyncProfile(group?.groupId).let {
-            it?.let {
-                it.avatar?.let {
-                    binding.ivGroupAvatar.load(it) {
-                        error(R.drawable.uikit_default_group_avatar)
-                        placeholder(R.drawable.uikit_default_group_avatar)
-                    }
-                }
-            }
-        }
-        if (group?.isOwner() == true){
-            binding.itemSpacing.visibility = View.VISIBLE
-            binding.itemGroupName.visibility = View.VISIBLE
-            binding.itemGroupDescribe.visibility = View.VISIBLE
-            binding.itemGroupName.tvContent?.text = group?.groupName
-            binding.itemGroupDescribe.tvContent?.text = group?.description
-        }else{
-            binding.itemSpacing.visibility = View.GONE
-            binding.itemGroupName.visibility = View.GONE
-            binding.itemGroupDescribe.visibility = View.GONE
-        }
+        // Refresh the switch without triggering the checked change listener.
+        binding.switchItemAllowInvite.setOnCheckedChangeListener(null)
+        binding.switchItemAllowInvite.setChecked(group?.isMemberAllowToInvite == true)
+        binding.switchItemAllowInvite.setOnCheckedChangeListener(this)
     }
 
     override fun onCheckedChanged(buttonView: ChatUIKitSwitchItemView?, isChecked: Boolean) {
@@ -304,6 +399,16 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
                     }else{
                         groupViewModel?.cancelSilentForConversation(it,ChatConversationType.GroupChat)
                     }
+                }
+            }
+            R.id.switch_item_pin -> {
+                groupId?.let {
+                    groupViewModel?.pinGroupConversation(it, isChecked)
+                }
+            }
+            R.id.switch_item_allow_invite -> {
+                groupId?.let {
+                    groupViewModel?.updateGroupAllowInvites(it, isChecked)
                 }
             }
         }
@@ -325,7 +430,7 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
                 )
                 dialog.show()
             }
-            R.id.item_member_list -> {
+            R.id.tv_view_all -> {
                 groupId?.let {
                     startActivity(
                         ChatUIKitGroupMembersListActivity.createIntent(
@@ -335,37 +440,71 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
                     )
                 }
             }
-            R.id.item_group_name -> {
+            R.id.search_bar -> {
                 groupId?.let {
-                    startActivity(ChatUIKitGroupDetailEditActivity.createIntent(
-                        this,it,EditType.ACTION_EDIT_GROUP_NAME)
+                    startActivity(
+                        ChatUIKitGroupMembersListActivity.createIntent(
+                            context = this,
+                            groupId = it,
+                        )
                     )
+                }
+            }
+            R.id.item_group_id -> {
+                copyGroupId()
+            }
+            R.id.item_group_name -> {
+                if (isOwner()){
+                    groupId?.let {
+                        startActivity(ChatUIKitGroupDetailEditActivity.createIntent(
+                            this,it,EditType.ACTION_EDIT_GROUP_NAME)
+                        )
+                    }
+                }else{
+                    showToast(R.string.uikit_group_detail_owner_edit_only)
                 }
             }
             R.id.item_group_describe -> {
+                if (isManager()){
+                    groupId?.let {
+                        startActivity(ChatUIKitGroupDetailEditActivity.createIntent(
+                            this,it,EditType.ACTION_EDIT_GROUP_ANNOUNCEMENT)
+                        )
+                    }
+                }else{
+                    showToast(R.string.uikit_group_detail_admin_edit_only)
+                }
+            }
+            R.id.item_search_history -> {
+                groupId?.let {
+                    mContext.startActivity(ChatUIKitSearchActivity.createIntent(mContext, ChatUIKitSearchType.MESSAGE,it))
+                }
+            }
+            R.id.item_group_nickname -> {
                 groupId?.let {
                     startActivity(ChatUIKitGroupDetailEditActivity.createIntent(
-                        this,it,EditType.ACTION_EDIT_GROUP_DESCRIBE)
+                        this, it, EditType.ACTION_EDIT_GROUP_ATTRIBUTE, nickname = groupNickname)
                     )
                 }
             }
-            R.id.tv_number -> {
-                copyGroupId()
+            R.id.item_group_management -> {
+                groupId?.let {
+                    startActivity(
+                        ChatUIKitGroupManagementActivity.createIntent(
+                            this@ChatUIKitGroupDetailActivity,
+                            it
+                        )
+                    )
+                }
             }
             else -> {}
         }
     }
 
     open fun copyGroupId(){
-        val indexOfSpace = binding.tvNumber.text.indexOf(":")
-        if (indexOfSpace != -1) {
-            val substring = binding.tvNumber.text.substring(indexOfSpace + 1)
-            clipboard.setPrimaryClip(
-                ClipData.newPlainText(
-                    null,
-                    substring
-                )
-            )
+        val id = group?.groupId ?: groupId
+        if (!id.isNullOrEmpty()) {
+            clipboard.setPrimaryClip(ClipData.newPlainText(null, id))
         }
     }
 
@@ -451,6 +590,68 @@ open class ChatUIKitGroupDetailActivity:ChatUIKitBaseActivity<UikitLayoutGroupDe
         updateView()
         ChatUIKitFlowBus.withStick<ChatUIKitEvent>(ChatUIKitEvent.EVENT.UPDATE.name)
             .post(lifecycleScope, ChatUIKitEvent(ChatUIKitEvent.EVENT.UPDATE.name, ChatUIKitEvent.TYPE.GROUP, groupId))
+    }
+
+    override fun fetchGroupMemberSuccess(user: List<ChatUIKitUser>) {
+        memberList = user.toMutableList()
+        // The SDK member endpoint excludes the owner and administrators,
+        // so prepend them to align with the iOS member preview.
+        val merged = mutableListOf<ChatUIKitUser>()
+        group?.let { g ->
+            val managerIds = mutableListOf<String>()
+            g.owner?.takeIf { it.isNotEmpty() }?.let { managerIds.add(it) }
+            g.adminList?.forEach { admin ->
+                if (admin.isNotEmpty() && !managerIds.contains(admin)) managerIds.add(admin)
+            }
+            managerIds.forEach { id ->
+                if (memberList.none { it.userId == id }) {
+                    val profile = groupId?.let { gid -> ChatUIKitProfile.getGroupMember(gid, id) }
+                    merged.add(profile?.toUser() ?: ChatUIKitUser(id))
+                }
+            }
+        }
+        merged.addAll(memberList)
+        memberAvatarAdapter?.updateData(merged.take(10), isManager(), isManager())
+    }
+
+    override fun fetchGroupAnnouncementSuccess(announcement: String) {
+        groupAnnouncement = announcement
+        updateAnnouncementView()
+    }
+
+    override fun getGroupMemberAllAttributesSuccess(
+        userId: List<String>,
+        attributes: MutableMap<String, MutableMap<String, String>>
+    ) {
+        val selfId = ChatClient.getInstance().currentUser
+        groupNickname = attributes[selfId]?.get(ChatUIKitConstant.GROUP_MEMBER_ATTRIBUTE_NICKNAME) ?: ""
+        binding.itemGroupNickname.tvContent?.text = groupNickname
+    }
+
+    override fun updateGroupAnnouncementSuccess() {
+        groupId?.let { groupViewModel?.fetchGroupAnnouncement(it) }
+        ChatUIKitFlowBus.withStick<ChatUIKitEvent>(ChatUIKitEvent.EVENT.UPDATE.name)
+            .post(lifecycleScope, ChatUIKitEvent(ChatUIKitEvent.EVENT.UPDATE.name, ChatUIKitEvent.TYPE.GROUP, groupId))
+    }
+
+    override fun pinGroupConversationSuccess(isPinned: Boolean) {
+        ChatUIKitFlowBus.withStick<ChatUIKitEvent>(ChatUIKitEvent.EVENT.UPDATE.name)
+            .post(lifecycleScope, ChatUIKitEvent(ChatUIKitEvent.EVENT.UPDATE.name, ChatUIKitEvent.TYPE.CONVERSATION, groupId))
+    }
+
+    override fun updateGroupAllowInvitesSuccess(allowInvites: Boolean) {
+        group = groupId?.let { ChatClient.getInstance().groupManager().getGroup(it) }
+        updatePermissionView()
+    }
+
+    override fun updateGroupAllowInvitesFail(code: Int, error: String?) {
+        ChatLog.e(TAG,"updateGroupAllowInvitesFail $code $error")
+        updatePermissionView()
+    }
+
+    override fun setChatGroupAdminSuccess(group: ChatGroup) {
+        this.group = group
+        updateView()
     }
 
     override fun fetchGroupDetailFail(code: Int, error: String) {

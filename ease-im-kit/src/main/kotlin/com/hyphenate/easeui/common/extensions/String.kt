@@ -64,7 +64,7 @@ fun String.highlightTargetText(target: String?, @ColorInt color: Int): Spannable
         return SpannableString(this)
     }
     val spannableString = SpannableString(this)
-    val pattern = Pattern.compile(target, Pattern.CASE_INSENSITIVE)
+    val pattern = Pattern.compile(Pattern.quote(target), Pattern.CASE_INSENSITIVE)
     val matcher = pattern.matcher(this)
     while (matcher.find()) {
         val start = matcher.start()

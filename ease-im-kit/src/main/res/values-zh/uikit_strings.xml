@@ -32,6 +32,8 @@
     <string name="uikit_chat_were_mentioned_all">[@所有人]</string>
 
     <string name="uikit_search_conversation_hint">搜索</string>
+    <string name="uikit_search_section_conversation">会话</string>
+    <string name="uikit_search_section_message">消息</string>
 
     <string name="uikit_conversation_menu_action_more">更多</string>
     <string name="uikit_conversation_title">聊天</string>
@@ -180,6 +182,10 @@
     <string name="uikit_chat_new_conversation">新会话</string>
     <string name="uikit_chat_new_group_created">群聊已创建 %1$s 加入群聊</string>
     <string name="uikit_chat_new_group_welcome">群组 %1$s 创建成功</string>
+    <string name="uikit_group_admin_notice_added">%1$s被添加为管理员</string>
+    <string name="uikit_group_admin_notice_removed">%1$s从群管理员中被移除</string>
+    <string name="uikit_group_admin_notice_self_added">您被添加为管理员</string>
+    <string name="uikit_group_admin_notice_self_removed">您从群管理员中被移除</string>
 
     <!-- conversation menu -->
     <string name="uikit_conv_menu_item_silent">免打扰</string>
@@ -224,6 +230,7 @@
     <string name="uikit_invitation_reason">请求添加你为好友</string>
     <string name="uikit_invitation_action_add">添加</string>
     <string name="uikit_invitation_action_added">已添加</string>
+    <string name="uikit_invitation_action_refused">已拒绝</string>
     <string name="contact_listener_onFriendRequestDeclined">%1$s 拒绝了您的好友请求</string>
     <string name="contact_listener_onFriendRequestAccepted">您的好友请求已被接受</string>
 
@@ -246,6 +253,8 @@
     <string name="uikit_group_detail_my_notes">我在本群的昵称</string>
     <string name="uikit_group_detail_group_name">群名称</string>
     <string name="uikit_group_detail_group_id">ID: %1$s</string>
+    <string name="uikit_group_detail_title">群详情</string>
+    <string name="uikit_group_detail_group_id_title">群ID</string>
     <string name="uikit_group_detail_group_describe">群描述</string>
     <string name="uikit_group_detail_change_owner">转移群主</string>
     <string name="uikit_group_detail_destroy">解散群组</string>
@@ -258,13 +267,31 @@
     <string name="uikit_group_change_name">修改群名称</string>
     <string name="uikit_group_change_name_count">%1$d/32</string>
     <string name="uikit_group_change_describe">群描述</string>
-    <string name="uikit_group_change_describe_count">%1$d/512</string>
+    <string name="uikit_group_change_describe_count">%1$d/256</string>
+    <string name="uikit_group_change_attribute_count">%1$d/64</string>
     <string name="uikit_group_change_save">确认</string>
     <string name="uikit_group_change_owner_title">转移群主</string>
     <string name="uikit_group_change_owner">转让群主身份给“%1$s”？</string>
     <string name="uikit_group_remove_members">确认删除"%1$s"群成员?</string>
     <string name="uikit_group_remove_members_2">确认删除"%1$s"2位群成员?</string>
     <string name="uikit_group_remove_members_more_than_3">确认删除"%1$s"等%2$d位群成员?</string>
+    <string name="uikit_group_detail_group_announcement">群公告</string>
+    <string name="uikit_group_detail_search_history">查找聊天记录</string>
+    <string name="uikit_group_detail_pin_conversation">会话置顶</string>
+    <string name="uikit_group_detail_set_admin">设置群管理员</string>
+    <string name="uikit_group_detail_management_title">群管理</string>
+    <string name="uikit_group_detail_allow_invites">允许群成员邀请他人进群</string>
+    <string name="uikit_group_detail_view_all_members">查看全部</string>
+    <string name="uikit_group_set_admin_dialog">将"%1$s"设置为群管理员?</string>
+    <string name="uikit_group_remove_admin_dialog">将"%1$s"移除群管理员?</string>
+    <string name="uikit_group_management_owner">群主</string>
+    <string name="uikit_group_management_admins">管理员</string>
+    <string name="uikit_group_management_add_admin">添加管理员</string>
+    <string name="uikit_group_management_no_admins">没有管理员</string>
+    <string name="uikit_group_detail_owner_edit_only">只有群主才能修改群名称</string>
+    <string name="uikit_group_detail_admin_edit_only">只有群主或管理员才能修改群公告</string>
+    <string name="uikit_group_detail_add_member">添加成员</string>
+    <string name="uikit_group_detail_remove_member">移除成员</string>
 
     <string name="menu_thread_topic">话题</string>
 

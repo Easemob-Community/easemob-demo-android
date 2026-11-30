@@ -13,6 +13,7 @@ import com.hyphenate.easeui.common.extensions.catchChatException
 import com.hyphenate.easeui.common.extensions.collectWithCheckErrorCode
 import com.hyphenate.easeui.common.extensions.parse
 import com.hyphenate.easeui.common.helper.ContactSortedHelper
+import com.hyphenate.easeui.common.suspends.pinConversation
 import com.hyphenate.easeui.feature.group.interfaces.IUIKitGroupResultView
 import com.hyphenate.easeui.model.setUserInitialLetter
 import com.hyphenate.easeui.repository.ChatUIKitThreadRepository
@@ -219,6 +220,87 @@ open class ChatUIKitGroupViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), ChatError.EM_NO_ERROR)
             .collectWithCheckErrorCode {
                 view?.changeChatGroupOwnerSuccess()
+            }
+        }
+    }
+
+    override fun setChatGroupAdmin(groupId: String, memberId: String, isAdmin: Boolean) {
+        viewModelScope.launch {
+            flow {
+                emit(repository.setChatGroupAdmin(groupId, memberId, isAdmin))
+            }
+            .catchChatException { e ->
+                view?.setChatGroupAdminFail(e.errorCode, e.description)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), null)
+            .collect {
+                if (it != null) {
+                    view?.setChatGroupAdminSuccess(it)
+                }
+            }
+        }
+    }
+
+    override fun updateGroupAnnouncement(groupId: String, announcement: String) {
+        viewModelScope.launch {
+            flow {
+                emit(repository.updateGroupAnnouncement(groupId, announcement))
+            }
+            .catchChatException { e ->
+                view?.updateGroupAnnouncementFail(e.errorCode, e.description)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), ChatError.GENERAL_ERROR)
+            .collectWithCheckErrorCode {
+                view?.updateGroupAnnouncementSuccess()
+            }
+        }
+    }
+
+    override fun fetchGroupAnnouncement(groupId: String) {
+        viewModelScope.launch {
+            flow {
+                emit(repository.fetchGroupAnnouncement(groupId))
+            }
+            .catchChatException { e ->
+                view?.fetchGroupAnnouncementFail(e.errorCode, e.description)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), null)
+            .collect {
+                if (it != null) {
+                    view?.fetchGroupAnnouncementSuccess(it)
+                }
+            }
+        }
+    }
+
+    override fun pinGroupConversation(conversationId: String, isPinned: Boolean) {
+        viewModelScope.launch {
+            flow {
+                emit(ChatClient.getInstance().chatManager().pinConversation(conversationId, isPinned))
+            }
+            .catchChatException { e ->
+                view?.pinGroupConversationFail(e.errorCode, e.description)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), ChatError.GENERAL_ERROR)
+            .collectWithCheckErrorCode {
+                view?.pinGroupConversationSuccess(isPinned)
+            }
+        }
+    }
+
+    override fun updateGroupAllowInvites(groupId: String, allowInvites: Boolean) {
+        viewModelScope.launch {
+            flow {
+                emit(repository.updateGroupAllowInvites(groupId, allowInvites))
+            }
+            .catchChatException { e ->
+                view?.updateGroupAllowInvitesFail(e.errorCode, e.description)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), null)
+            .collect {
+                if (it != null) {
+                    view?.updateGroupAllowInvitesSuccess(it.isMemberAllowToInvite)
+                }
             }
         }
     }

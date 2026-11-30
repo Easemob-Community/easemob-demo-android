@@ -295,7 +295,6 @@ open class ChatUIKitNewRequestsActivity : ChatUIKitBaseActivity<UikitLayoutNewRe
     override fun agreeInviteSuccess(userId: String, msg: ChatMessage) {
         ChatLog.d(TAG,"agreeInviteSuccess")
         refreshData()
-        noticeViewModel?.removeInviteMsg(msg)
     }
 
     override fun agreeInviteFail(code: Int, error: String) {

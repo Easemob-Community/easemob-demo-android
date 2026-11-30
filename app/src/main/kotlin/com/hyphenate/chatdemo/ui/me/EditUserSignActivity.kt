@@ -15,13 +15,16 @@ class EditUserSignActivity : EditUserNicknameActivity() {
 
     override val resultKey: String = EXTRA_SIGN
 
+    override val editMaxLength: Int = 256
+    override val editCountStringRes: Int = R.string.main_about_me_information_change_sign_count
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val sign = intent.getStringExtra(EXTRA_SIGN) ?: ""
         binding.etName.setText(sign)
         binding.etName.setSelection(sign.length)
         binding.inputNameCount.text = resources.getString(
-            R.string.main_about_me_information_change_name_count, sign.length
+            editCountStringRes, sign.length
         )
         updateSaveView(if (sign.isEmpty()) 0 else 1)
     }

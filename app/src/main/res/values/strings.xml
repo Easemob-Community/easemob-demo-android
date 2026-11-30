@@ -94,7 +94,6 @@
     <string name="em_login_cancel_account_subtitle">Please note that canceling your account will result in the permanent deletion of all data associated with it.</string>
 
     <string name="em_main_add_contact_success">Request sent.</string>
-    <string name="em_main_add_contact_not_found">User does not exist</string>
 
     <string name="message_forward_success">Message forwarded successfully</string>
     <string name="message_forward_fail">Message forwarding failed</string>
@@ -112,6 +111,7 @@
     <string name="main_about_me_information_edit_picture">Do you need to edit the Image?</string>
     <string name="main_about_me_information_edit_nick_name">Nickname</string>
     <string name="main_about_me_information_change_name_count">%1$d/32</string>
+    <string name="main_about_me_information_change_sign_count">%1$d/256</string>
     <string name="main_information_checked_model">Uploading avatars is not supported in this mode</string>
 
     <string name="main_about_me_currency">General</string>
@@ -150,7 +150,7 @@
     <string name="main_about_me_privacy">Privacy</string>
     <string name="main_about_me_privacy_policy">Privacy Policy</string>
     <string name="main_about_me_terms_of_service">Terms of Service</string>
-    <string name="main_about_me_third_party_data">Information Shared with Third Partes</string>
+    <string name="main_about_me_third_party_data">Third-party information sharing</string>
     <string name="main_about_me_personal_data_collection">Personal Information Collected</string>
     <string name="main_about_me_registration_number">Filing Number</string>
     <string name="main_about_me_registration_number_content">京ICP备2023000793号-10A</string>
@@ -186,6 +186,7 @@
     <string name="main_about_me_sdk_version">SDK Version</string>
     <string name="main_about_me_uikit_version">UIKit Version</string>
     <string name="main_about_me_policies">Privacy &amp; Agreements</string>
+    <string name="main_about_me_privacy_title">Privacy agreements</string>
     <string name="main_about_me_block">Blocked List</string>
     <string name="main_about_me_information_sign">Signature</string>
     <string name="main_about_me_information_edit_sign">Edit Signature</string>
@@ -203,7 +204,7 @@
     <!-- contact detail -->
     <string name="detail_item_audio">Audio</string>
     <string name="detail_item_video">Video</string>
-    <string name="demo_add_contact_not_exist">The user does not exist</string>
+    <string name="demo_add_contact_not_exist">User not found</string>
     <string name="demo_add_contact_already_exist">The user already exist</string>
     <string name="demo_contact_added_notify">You have added %1$s as a contact.</string>
 

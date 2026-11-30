@@ -49,11 +49,13 @@ object ChatUIKitConstant {
     const val GROUP_MEMBER_ATTRIBUTE_NICKNAME = "nickname"
     const val GROUP_WELCOME_MESSAGE = "group_welcome_message"
     const val GROUP_WELCOME_MESSAGE_GROUP_NAME = "group_welcome_message_group_name"
+    const val GROUP_ADMIN_CHANGED = "group_admin_changed"
 
     // event
     const val EVENT_UPDATE_GROUP_NAME = "event_update_group_name"
     const val EVENT_UPDATE_GROUP_DESCRIPTION = "event_update_group_description"
     const val EVENT_UPDATE_GROUP_OWNER = "event_update_group_owner"
+    const val EVENT_UPDATE_GROUP_ANNOUNCEMENT = "event_update_group_announcement"
     const val EVENT_REMOVE_GROUP_MEMBER = "event_remove_group_member"
 
     const val SYSTEM_MESSAGE_FROM = "from"

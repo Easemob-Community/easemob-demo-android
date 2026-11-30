@@ -6,11 +6,13 @@ import com.hyphenate.easeui.common.ChatClient
 import com.hyphenate.easeui.common.ChatError
 import com.hyphenate.easeui.common.ChatException
 import com.hyphenate.easeui.common.ChatGroup
-import com.hyphenate.easeui.common.ChatGroupManager
 import com.hyphenate.easeui.common.ChatGroupConfigs
+import com.hyphenate.easeui.common.ChatGroupConfigsType
+import com.hyphenate.easeui.common.ChatGroupManager
 import com.hyphenate.easeui.common.extensions.getOwnerInfo
 import com.hyphenate.easeui.common.extensions.toUser
 import com.hyphenate.easeui.common.helper.ContactSortedHelper
+import com.hyphenate.easeui.common.suspends.addChatGroupAdmin
 import com.hyphenate.easeui.common.suspends.addGroupMember
 import com.hyphenate.easeui.common.suspends.changeChatGroupDescription
 import com.hyphenate.easeui.common.suspends.changeChatGroupName
@@ -21,14 +23,17 @@ import com.hyphenate.easeui.common.suspends.fetchChatGroupMembers
 import com.hyphenate.easeui.common.suspends.fetchGroupDetails
 import com.hyphenate.easeui.common.suspends.fetchGroupMemberAllAttributes
 import com.hyphenate.easeui.common.suspends.leaveChatGroup
+import com.hyphenate.easeui.common.suspends.removeChatGroupAdmin
 import com.hyphenate.easeui.common.suspends.removeChatGroupMember
 import com.hyphenate.easeui.common.suspends.setGroupMemberAttributes
+import com.hyphenate.easeui.common.suspends.updateChatGroupConfigs
 import com.hyphenate.easeui.model.ChatUIKitProfile
 import com.hyphenate.easeui.model.ChatUIKitUser
 import com.hyphenate.easeui.model.setUserInitialLetter
 import com.hyphenate.easeui.provider.fetchUsersBySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.EnumSet
 
 class ChatUIKitGroupRepository(
     private val groupManager: ChatGroupManager = ChatClient.getInstance().groupManager()
@@ -116,6 +121,24 @@ class ChatUIKitGroupRepository(
     }
 
 
+    /**
+     * Update whether group members are allowed to invite users to the group.
+     * Only the group owner can call this for a private group.
+     * @return The group with the updated configs.
+     */
+    suspend fun updateGroupAllowInvites(
+        groupId: String,
+        allowInvites: Boolean,
+    ): ChatGroup = withContext(Dispatchers.IO){
+        val configs = ChatGroupConfigs()
+        configs.allowInvites = allowInvites
+        groupManager.updateChatGroupConfigs(
+            groupId,
+            EnumSet.of(ChatGroupConfigsType.ALLOW_INVITES),
+            configs
+        )
+    }
+
     suspend fun addGroupMember(
         groupId: String,
         members: MutableList<String>,
@@ -151,6 +174,32 @@ class ChatUIKitGroupRepository(
         newOwner: String,
     ) :ChatGroup = withContext(Dispatchers.IO){
         groupManager.changeChatGroupOwner(groupId, newOwner)
+    }
+
+    suspend fun setChatGroupAdmin(
+        groupId: String,
+        memberId: String,
+        isAdmin: Boolean,
+    ) :ChatGroup = withContext(Dispatchers.IO){
+        if (isAdmin){
+            groupManager.addChatGroupAdmin(groupId, memberId)
+        }else{
+            groupManager.removeChatGroupAdmin(groupId, memberId)
+        }
+    }
+
+    suspend fun updateGroupAnnouncement(
+        groupId: String,
+        announcement: String,
+    ):Int = withContext(Dispatchers.IO){
+        groupManager.updateGroupAnnouncement(groupId, announcement)
+        ChatError.EM_NO_ERROR
+    }
+
+    suspend fun fetchGroupAnnouncement(
+        groupId: String,
+    ):String = withContext(Dispatchers.IO){
+        groupManager.fetchGroupAnnouncement(groupId)
     }
 
     suspend fun leaveChatGroup(

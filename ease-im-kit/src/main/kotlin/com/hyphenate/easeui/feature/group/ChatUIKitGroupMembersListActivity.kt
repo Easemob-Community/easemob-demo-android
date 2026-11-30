@@ -19,6 +19,7 @@ import com.hyphenate.easeui.common.ChatUIKitConstant
 import com.hyphenate.easeui.common.bus.ChatUIKitFlowBus
 import com.hyphenate.easeui.common.dialog.CustomDialog
 import com.hyphenate.easeui.common.enums.ChatUIKitGroupMemberType
+import com.hyphenate.easeui.common.extensions.isAdmin
 import com.hyphenate.easeui.common.extensions.isOwner
 import com.hyphenate.easeui.common.extensions.toUser
 import com.hyphenate.easeui.databinding.UikitActivityGroupMemberLayoutBinding
@@ -212,6 +213,10 @@ open class ChatUIKitGroupMembersListActivity:ChatUIKitBaseActivity<UikitActivity
         group?.owner?.let {
             memberList.add(it)
         }
+        // When the current user is an admin, other admins cannot be removed either.
+        if (group?.isAdmin() == true){
+            group?.adminList?.let { memberList.addAll(it) }
+        }
         if (removeMemberFragment == null){
             removeMemberFragment = ChatUIKitGroupRemoveMemberFragment()
         }
@@ -345,7 +350,7 @@ open class ChatUIKitGroupMembersListActivity:ChatUIKitBaseActivity<UikitActivity
         binding.tvRightAdd.visibility = View.GONE
         binding.tvRightRemove.visibility = View.GONE
         group?.let {g->
-            if (g.isOwner()){
+            if (g.isOwner() || g.isAdmin()){
                 binding.itemAdd.visibility = View.VISIBLE
                 binding.itemRemove.visibility = View.VISIBLE
             }else{

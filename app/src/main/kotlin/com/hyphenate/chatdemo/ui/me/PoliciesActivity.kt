@@ -23,14 +23,11 @@ class PoliciesActivity : ChatUIKitBaseActivity<DemoActivityPoliciesBinding>() {
     }
 
     private fun setTitles() {
-        binding.titleBar.setTitle(getString(R.string.main_about_me_policies))
+        binding.titleBar.setTitle(getString(R.string.main_about_me_privacy_title))
     }
 
     private fun initListener() {
         binding.titleBar.setNavigationOnClickListener { onBackPressed() }
-        binding.itemPrivacyPolicy.setOnClickListener {
-            WebViewActivity.actionStart(mContext, WebViewLoadType.PrivacyPolicy)
-        }
         binding.itemTermsOfService.setOnClickListener {
             WebViewActivity.actionStart(mContext, WebViewLoadType.TermsOfService)
         }

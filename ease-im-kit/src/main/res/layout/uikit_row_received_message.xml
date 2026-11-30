@@ -30,6 +30,7 @@
             android:id="@+id/iv_userhead"
             app:layout_constraintStart_toEndOf="@id/rb_select"
             app:layout_constraintTop_toTopOf="@id/tv_userid"
+            app:layout_goneMarginTop="@dimen/ease_size_10"
             app:layout_goneMarginStart="@dimen/ease_size_12"
             style="@style/ease_chat_row_receive_avatar_style"/>
 

@@ -8,6 +8,7 @@
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 .idea/
+.vscode/
 .DS_Store
 /build
 /app/agconnect-services.json
@@ -20,6 +21,9 @@
 local.properties
 *.apk
 release
+
+# 本地签名文件，不提交
+/hyphenate.keystore
 
 # 本地脚本，不提交
 run.sh

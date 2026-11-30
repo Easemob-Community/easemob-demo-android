@@ -5,10 +5,13 @@ import com.hyphenate.easeui.common.ChatContactManager
 import com.hyphenate.easeui.common.ChatConversationType
 import com.hyphenate.easeui.common.ChatManager
 import com.hyphenate.easeui.common.ChatMessage
+import com.hyphenate.easeui.common.ChatMessageType
 import com.hyphenate.easeui.common.ChatSearchDirection
 import com.hyphenate.easeui.common.ChatSearchScope
+import com.hyphenate.easeui.common.ChatTextMessageBody
 import com.hyphenate.easeui.common.extensions.getDisplayInfo
 import com.hyphenate.easeui.common.extensions.parse
+import com.hyphenate.easeui.common.suspends.loadConversationMessagesWithKeyword
 import com.hyphenate.easeui.common.suspends.searchBlockContact
 import com.hyphenate.easeui.common.suspends.searchContact
 import com.hyphenate.easeui.common.suspends.searchMessage
@@ -48,7 +51,8 @@ class ChatUIKitSearchRepository(
     suspend fun searchConversation(query:String): List<ChatUIKitConversation> =
         withContext(Dispatchers.IO){
            chatManager.allConversationsBySort.filter {
-                   it.getDisplayInfo().name.contains(query) || it.conversationId().contains(query)
+                   it.getDisplayInfo().name.contains(query, ignoreCase = true)
+                       || it.conversationId().contains(query, ignoreCase = true)
                }
                .map { it.parse() }
         }
@@ -65,7 +69,27 @@ class ChatUIKitSearchRepository(
         chatScope:ChatSearchScope
     ):List<ChatMessage> =
         withContext(Dispatchers.IO){
-            chatManager.searchMessage(keywords, timeStamp, maxCount, from, direction,chatScope)
+            val result = chatManager.loadConversationMessagesWithKeyword(keywords, timeStamp, from, direction, chatScope)
+            val messages = mutableListOf<ChatMessage>()
+            for ((_, msgIds) in result) {
+                for (msgId in msgIds) {
+                    chatManager.getMessage(msgId)?.let { messages.add(it) }
+                }
+            }
+            // 兜底：SDK 关键词搜索对多字符数字可能漏配，改用内存 contains 子串匹配
+            val finalMessages = if (messages.isEmpty()) {
+                chatManager.allConversationsBySort
+                    .flatMap { conversation -> conversation.allMessages }
+                    .filter { msg ->
+                        msg.type == ChatMessageType.TXT &&
+                            ((msg.body as? ChatTextMessageBody)?.message ?: "")
+                                .contains(keywords, ignoreCase = true)
+                    }
+                    .sortedByDescending { it.msgTime }
+            } else {
+                messages
+            }
+            if (finalMessages.size > maxCount) finalMessages.subList(0, maxCount) else finalMessages
         }
 
     /**

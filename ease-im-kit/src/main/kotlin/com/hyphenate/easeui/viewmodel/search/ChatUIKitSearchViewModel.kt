@@ -60,7 +60,7 @@ open class ChatUIKitSearchViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), null)
             .collect {
                 if (it != null) {
-                    view?.searchSuccess(it)
+                    view?.searchConversationSuccess(it, query)
                 }
             }
         }
@@ -85,7 +85,7 @@ open class ChatUIKitSearchViewModel(
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis), null)
                 .collect {
                     if (it != null) {
-                        view?.searchSuccess(it)
+                        view?.searchMessageSuccess(it, keywords)
                     }
                 }
         }

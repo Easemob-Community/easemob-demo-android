@@ -72,6 +72,9 @@ open class ChatUIKitGroupDetailEditActivity:ChatUIKitBaseActivity<UikitLayoutGro
         groupViewModel?.attachView(this)
         initView()
         initListener()
+        if (type == EditType.ACTION_EDIT_GROUP_ANNOUNCEMENT){
+            groupId?.let { groupViewModel?.fetchGroupAnnouncement(it) }
+        }
     }
 
     private fun initView(){
@@ -97,14 +100,21 @@ open class ChatUIKitGroupDetailEditActivity:ChatUIKitBaseActivity<UikitLayoutGro
             EditType.ACTION_EDIT_GROUP_DESCRIBE -> {
                 binding.editDescribeLayout.visibility = View.VISIBLE
                 binding.etDescribe.setText(group?.description ?: "")
+                binding.etDescribe.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(256))
                 binding.inputDescribeCount.text = resources.getString(R.string.uikit_group_change_describe_count,group?.description?.length ?: 0)
                 binding.titleBar.setTitle(resources.getString(R.string.uikit_group_change_describe))
                 showSoftInput(binding.etDescribe)
                 updateSaveView(binding.etDescribe.text.length)
             }
+            EditType.ACTION_EDIT_GROUP_ANNOUNCEMENT -> {
+                binding.editDescribeLayout.visibility = View.VISIBLE
+                binding.etDescribe.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(256))
+                binding.titleBar.setTitle(resources.getString(R.string.uikit_group_detail_group_announcement))
+            }
             EditType.ACTION_EDIT_GROUP_ATTRIBUTE -> {
                 binding.editAttributeLayout.visibility = View.VISIBLE
-                binding.inputAttributeCount.text = resources.getString(R.string.uikit_group_change_name_count,groupNickName?.length ?: 0)
+                binding.etAttribute.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(64))
+                binding.inputAttributeCount.text = resources.getString(R.string.uikit_group_change_attribute_count,groupNickName?.length ?: 0)
                 binding.etAttribute.setText(groupNickName ?: "")
                 binding.titleBar.setTitle(resources.getString(R.string.uikit_group_detail_my_notes))
                 groupNickName?.let {
@@ -156,6 +166,14 @@ open class ChatUIKitGroupDetailEditActivity:ChatUIKitBaseActivity<UikitLayoutGro
                                 groupViewModel?.changeChatGroupDescription(
                                     groupId = it,
                                     description = binding.etDescribe.text.trim().toString()
+                                )
+                            }
+                        }
+                        EditType.ACTION_EDIT_GROUP_ANNOUNCEMENT -> {
+                            groupId?.let {
+                                groupViewModel?.updateGroupAnnouncement(
+                                    groupId = it,
+                                    announcement = binding.etDescribe.text.trim().toString()
                                 )
                             }
                         }
@@ -246,10 +264,10 @@ open class ChatUIKitGroupDetailEditActivity:ChatUIKitBaseActivity<UikitLayoutGro
                 val length = s.toString().trim().length
                 if (length == 0){
                     binding.inputAttributeCount.text =
-                        resources.getString(R.string.uikit_group_change_name_count,0)
+                        resources.getString(R.string.uikit_group_change_attribute_count,0)
                 }else{
                     binding.inputAttributeCount.text =
-                        resources.getString(R.string.uikit_group_change_name_count,length)
+                        resources.getString(R.string.uikit_group_change_attribute_count,length)
                 }
                 updateSaveView(binding.etAttribute.text.length)
             }
@@ -293,6 +311,24 @@ open class ChatUIKitGroupDetailEditActivity:ChatUIKitBaseActivity<UikitLayoutGro
 
     override fun changeChatGroupDescriptionFail(code: Int, error: String) {
         ChatLog.e(TAG,"changeChatGroupDescriptionFail $code $error")
+    }
+
+    override fun fetchGroupAnnouncementSuccess(announcement: String) {
+        binding.etDescribe.setText(announcement)
+        binding.etDescribe.setSelection(binding.etDescribe.text.length)
+        binding.inputDescribeCount.text = resources.getString(R.string.uikit_group_change_describe_count,announcement.length)
+        showSoftInput(binding.etDescribe)
+        updateSaveView(binding.etDescribe.text.length)
+    }
+
+    override fun updateGroupAnnouncementSuccess() {
+        ChatUIKitFlowBus.with<ChatUIKitEvent>(ChatUIKitEvent.EVENT.UPDATE + ChatUIKitEvent.TYPE.GROUP)
+            .post(lifecycleScope, ChatUIKitEvent(ChatUIKitConstant.EVENT_UPDATE_GROUP_ANNOUNCEMENT, ChatUIKitEvent.TYPE.GROUP, groupId))
+        finish()
+    }
+
+    override fun updateGroupAnnouncementFail(code: Int, error: String) {
+        ChatLog.e(TAG,"updateGroupAnnouncementFail $code $error")
     }
 
     override fun setGroupMemberAttributesSuccess() {
@@ -362,5 +398,6 @@ enum class EditType(var code:Int){
     ACTION_EDIT_GROUP_NAME(0),
     ACTION_EDIT_GROUP_DESCRIBE(1),
     ACTION_EDIT_GROUP_ATTRIBUTE(2),
-    ACTION_EDIT_THREAD_NAME(3)
+    ACTION_EDIT_THREAD_NAME(3),
+    ACTION_EDIT_GROUP_ANNOUNCEMENT(4)
 }

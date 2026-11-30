@@ -33,6 +33,7 @@ typealias ChatLog = com.hyphenate.util.EMLog
 typealias ChatGroup = com.hyphenate.chat.EMGroup
 typealias ChatGroupInfo = com.hyphenate.chat.EMGroupInfo
 typealias ChatGroupConfigs = com.hyphenate.chat.EMGroupConfigs
+typealias ChatGroupConfigsType = com.hyphenate.chat.EMGroupManager.EMGroupConfigsType
 typealias ChatShareFile = com.hyphenate.chat.EMMucSharedFile
 typealias ChatGroupReadReceipt = com.hyphenate.chat.EMGroupReadReceipt
 typealias ChatGroupMemberInfo = com.hyphenate.chat.EMGroupMemberInfo

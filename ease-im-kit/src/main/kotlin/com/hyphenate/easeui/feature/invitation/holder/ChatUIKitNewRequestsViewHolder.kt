@@ -57,6 +57,11 @@ class ChatUIKitNewRequestsViewHolder(
                         itemAction.isSelected = false
                         itemReason.visibility = View.GONE
                     }
+                    InviteMessageStatus.BEREFUSED -> {
+                        itemAction.setText(R.string.uikit_invitation_action_refused)
+                        itemAction.isSelected = false
+                        itemReason.visibility = View.GONE
+                    }
                     else -> {}
                 }
 

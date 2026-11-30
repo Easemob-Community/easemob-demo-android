@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ease_color_background"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:background="@color/ease_color_background">
 
     <com.hyphenate.easeui.widget.ChatUIKitTitleBar
         android:id="@+id/title_bar"
@@ -23,126 +23,102 @@
         android:layout_height="match_parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:paddingBottom="10dp"
+            android:paddingBottom="24dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <com.hyphenate.easeui.widget.ChatUIKitImageView
-                android:id="@+id/iv_group_avatar"
-                android:layout_marginTop="20dp"
-                app:image_shape_type="rectangle"
-                android:scaleType="fitXY"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:src="@drawable/uikit_default_group_avatar"
-                android:layout_width="100dp"
-                android:layout_height="100dp"/>
-
-            <TextView
-                app:layout_constraintTop_toBottomOf="@+id/iv_group_avatar"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginStart="45dp"
-                android:layout_marginEnd="45dp"
-                android:id="@+id/tv_name"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                style="@style/ease_detail_layout_title"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"/>
-
-            <TextView
-                app:layout_constraintTop_toBottomOf="@+id/tv_name"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:visibility="gone"
-                android:id="@+id/tv_signature"
-                style="@style/ease_detail_layout_subtitle1"
-                android:maxLines="3"
-                android:layout_marginTop="4dp"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:layout_marginStart="45dp"
-                android:layout_marginEnd="45dp"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                app:layout_constraintTop_toBottomOf="@+id/tv_signature"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:id="@+id/tv_number"
-                style="@style/ease_detail_layout_subtitle2"
-                android:layout_marginTop="4dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-
-
+            <!--Search bar, aligned with the iOS group detail search entry-->
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/function_layout"
-                app:layout_constraintTop_toBottomOf="@+id/tv_number"
-                android:layout_marginTop="20dp"
+                android:id="@+id/search_bar"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginTop="8dp"
                 android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/uikit_search_bar_bg"
                 android:layout_width="match_parent"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:minHeight="80dp"
-                android:layout_height="wrap_content">
+                android:layout_height="38dp">
 
-                <GridView
-                    android:id="@+id/gvGridview"
-                    android:scrollbars="none"
-                    android:fadingEdge="none"
-                    android:horizontalSpacing="8dp"
-                    android:cacheColorHint="@android:color/transparent"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="12dp"
+                    android:src="@drawable/search"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/uikit_search_text_hint"
+                    android:textColor="@color/ease_color_text_hint"
+                    android:textSize="14sp"/>
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
+            <!--Group members section-->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_member_list"
+                app:layout_constraintTop_toBottomOf="@+id/search_bar"
+                android:layout_marginTop="8dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"/>
+
+            <!--View all members-->
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/tv_view_all"
+                app:layout_constraintTop_toBottomOf="@+id/rv_member_list"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="10dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="@string/uikit_group_detail_view_all_members"
+                    android:textColor="@color/ease_color_text_secondary"
+                    android:textSize="13sp"/>
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_gravity="center_vertical"
+                    android:src="@drawable/uikit_icon_chevron_down"/>
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <!--Basic group info section-->
+            <View
+                android:id="@+id/item_spacing_info"
+                android:background="@color/ease_color_spacing_view"
+                app:layout_constraintTop_toBottomOf="@+id/tv_view_all"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"/>
+
             <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
-                android:id="@+id/item_member_list"
-                android:layout_marginTop="20dp"
-                app:layout_constraintTop_toBottomOf="@+id/function_layout"
-                app:arrowItemTitle="@string/uikit_group_detail_member_list"
+                android:id="@+id/item_group_id"
+                app:layout_constraintTop_toBottomOf="@+id/item_spacing_info"
+                app:arrowItemTitle="@string/uikit_group_detail_group_id_title"
+                app:arrowItemArrowSrc="@drawable/uikit_copy_id"
                 style="@style/ease_group_detail_arrow_item"
                 app:arrowItemShowArrow="true"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"/>
 
-            <com.hyphenate.easeui.widget.ChatUIKitSwitchItemView
-                android:id="@+id/switch_item_disturb"
-                app:layout_constraintTop_toBottomOf="@+id/item_member_list"
-                app:switchItemTitle="@string/uikit_message_no_disturbance"
-                style="@style/ease_group_detail_switch_item"
-                android:layout_width="match_parent"
-                android:layout_height="54dp" />
-
-            <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
-                android:id="@+id/item_clear"
-                app:layout_constraintTop_toBottomOf="@+id/switch_item_disturb"
-                app:arrowItemTitle="@string/uikit_clear_history"
-                style="@style/ease_group_detail_arrow_item"
-                app:arrowItemShowArrow="false"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"/>
-
-            <View
-                android:id="@+id/item_spacing"
-                android:visibility="gone"
-                android:background="@color/ease_color_spacing_view"
-                app:layout_constraintTop_toBottomOf="@+id/item_clear"
-                android:layout_width="match_parent"
-                android:layout_height="12dp"/>
-
             <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
                 android:id="@+id/item_group_name"
-                android:visibility="gone"
-                app:layout_constraintTop_toBottomOf="@+id/item_spacing"
+                app:layout_constraintTop_toBottomOf="@+id/item_group_id"
                 app:arrowItemTitle="@string/uikit_group_detail_group_name"
                 style="@style/ease_group_detail_arrow_item"
                 app:arrowItemShowArrow="true"
@@ -151,11 +127,80 @@
 
             <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
                 android:id="@+id/item_group_describe"
-                android:visibility="gone"
                 app:layout_constraintTop_toBottomOf="@+id/item_group_name"
-                app:arrowItemTitle="@string/uikit_group_detail_group_describe"
+                app:arrowItemTitle="@string/uikit_group_detail_group_announcement"
                 style="@style/ease_group_detail_arrow_item"
                 app:arrowItemShowArrow="true"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"/>
+
+            <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
+                android:id="@+id/item_group_nickname"
+                app:layout_constraintTop_toBottomOf="@+id/item_group_describe"
+                app:arrowItemTitle="@string/uikit_group_detail_my_notes"
+                style="@style/ease_group_detail_arrow_item"
+                app:arrowItemShowArrow="true"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"/>
+
+            <!--Group management entrance, only visible to the group owner/admins-->
+            <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
+                android:id="@+id/item_group_management"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@+id/item_group_nickname"
+                app:arrowItemTitle="@string/uikit_group_detail_management_title"
+                style="@style/ease_group_detail_arrow_item"
+                app:arrowItemShowArrow="true"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"/>
+
+            <!--Common functions section-->
+            <View
+                android:id="@+id/item_spacing_common"
+                android:background="@color/ease_color_spacing_view"
+                app:layout_constraintTop_toBottomOf="@+id/item_group_management"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"/>
+
+            <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
+                android:id="@+id/item_search_history"
+                app:layout_constraintTop_toBottomOf="@+id/item_spacing_common"
+                app:arrowItemTitle="@string/uikit_group_detail_search_history"
+                style="@style/ease_group_detail_arrow_item"
+                app:arrowItemShowArrow="true"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"/>
+
+            <com.hyphenate.easeui.widget.ChatUIKitSwitchItemView
+                android:id="@+id/switch_item_disturb"
+                app:layout_constraintTop_toBottomOf="@+id/item_search_history"
+                app:switchItemTitle="@string/uikit_message_no_disturbance"
+                style="@style/ease_group_detail_switch_item"
+                android:layout_width="match_parent"
+                android:layout_height="54dp" />
+
+            <com.hyphenate.easeui.widget.ChatUIKitSwitchItemView
+                android:id="@+id/switch_item_pin"
+                app:layout_constraintTop_toBottomOf="@+id/switch_item_disturb"
+                app:switchItemTitle="@string/uikit_group_detail_pin_conversation"
+                style="@style/ease_group_detail_switch_item"
+                android:layout_width="match_parent"
+                android:layout_height="54dp" />
+
+            <com.hyphenate.easeui.widget.ChatUIKitSwitchItemView
+                android:id="@+id/switch_item_allow_invite"
+                app:layout_constraintTop_toBottomOf="@+id/switch_item_pin"
+                app:switchItemTitle="@string/uikit_group_detail_allow_invites"
+                style="@style/ease_group_detail_switch_item"
+                android:layout_width="match_parent"
+                android:layout_height="54dp" />
+
+            <com.hyphenate.easeui.widget.ChatUIKitArrowItemView
+                android:id="@+id/item_clear"
+                app:layout_constraintTop_toBottomOf="@+id/switch_item_allow_invite"
+                app:arrowItemTitle="@string/uikit_clear_history"
+                style="@style/ease_group_detail_arrow_item"
+                app:arrowItemShowArrow="false"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"/>
 

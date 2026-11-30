@@ -2,6 +2,7 @@ package com.hyphenate.easeui.menu.chat
 
 import com.hyphenate.easeui.ChatUIKitClient
 import com.hyphenate.easeui.R
+import com.hyphenate.easeui.common.ChatClient
 import com.hyphenate.easeui.common.ChatMessage
 import com.hyphenate.easeui.common.ChatMessageDirection
 import com.hyphenate.easeui.common.ChatMessageStatus
@@ -10,6 +11,8 @@ import com.hyphenate.easeui.common.ChatTextMessageBody
 import com.hyphenate.easeui.common.ChatType
 import com.hyphenate.easeui.common.ChatUIKitConstant
 import com.hyphenate.easeui.common.extensions.canEdit
+import com.hyphenate.easeui.common.extensions.isAdmin
+import com.hyphenate.easeui.common.extensions.isOwner
 import com.hyphenate.easeui.feature.chat.reaction.ChatUIKitMessageMenuReactionView
 import com.hyphenate.easeui.interfaces.OnMenuChangeListener
 import com.hyphenate.easeui.interfaces.OnMenuDismissListener
@@ -72,9 +75,10 @@ class ChatUIKitChatMenuHelper: ChatUIKitMenuHelper() {
             findItemVisible(R.id.action_chat_delete, true)
             findItem(R.id.action_chat_delete)
                 ?.title = getContext()?.getString(R.string.uikit_action_delete)
-            if (it.status() == ChatMessageStatus.SUCCESS && it.direct() === ChatMessageDirection.SEND) {
-                findItemVisible(R.id.action_chat_recall, canRecallMessage(it))
-            }
+            findItemVisible(
+                R.id.action_chat_recall,
+                it.status() == ChatMessageStatus.SUCCESS && canRecallMessage(it)
+            )
             if (type == ChatMessageType.TXT) findItemVisible(R.id.action_chat_copy, true)
             if (it.chatType === ChatType.GroupChat && !it.isChatThreadMessage && it.chatThread == null) {
                 findItemVisible(R.id.action_chat_thread, true)
@@ -82,11 +86,7 @@ class ChatUIKitChatMenuHelper: ChatUIKitMenuHelper() {
                 findItemVisible(R.id.action_chat_thread, false)
             }
 
-            if (it.direct() === ChatMessageDirection.RECEIVE) {
-                findItemVisible(R.id.action_chat_recall, false)
-            }
             if (it.status() !== ChatMessageStatus.SUCCESS) {
-                findItemVisible(R.id.action_chat_recall, false)
                 findItemVisible(R.id.action_chat_thread, false)
             }
             findItemVisible(
@@ -123,9 +123,14 @@ class ChatUIKitChatMenuHelper: ChatUIKitMenuHelper() {
 
     private fun canRecallMessage(message: ChatMessage): Boolean {
         ChatUIKitClient.getConfig()?.chatConfig?.timePeriodCanRecallMessage?.let {
-            if (it != -1L && it > 0) return System.currentTimeMillis() - message.localTime() <= it
+            if (it != -1L && it > 0 && System.currentTimeMillis() - message.localTime() > it) return false
         }
-        return true
+        // Own messages can always be recalled within the time window.
+        if (message.direct() === ChatMessageDirection.SEND) return true
+        // Received messages can only be recalled by the group owner or admin (aligned with iOS).
+        if (message.chatType != ChatType.GroupChat) return false
+        val group = ChatClient.getInstance().groupManager().getGroup(message.conversationId()) ?: return false
+        return group.isOwner() || group.isAdmin()
     }
 
     private fun setDefaultMenus() {

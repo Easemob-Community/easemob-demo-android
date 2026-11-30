@@ -41,6 +41,9 @@
         <!-- Group member list activity -->
         <activity android:name=".feature.group.ChatUIKitGroupMembersListActivity"
             android:exported="false"/>
+        <!-- Group management activity -->
+        <activity android:name=".feature.group.ChatUIKitGroupManagementActivity"
+            android:exported="false"/>
         <!-- Edit group information activity -->
         <activity android:name=".feature.group.ChatUIKitGroupDetailEditActivity"
             android:windowSoftInputMode="stateAlwaysVisible"

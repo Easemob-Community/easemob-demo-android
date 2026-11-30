@@ -254,3 +254,58 @@ suspend fun ChatGroupManager.setGroupMemberAttributes(
         ))
     }
 }
+
+/**
+ * Suspend method for [ChatGroupManager.asyncUpdateGroupConfigs()]
+ * @return The group with the updated configs.
+ */
+suspend fun ChatGroupManager.updateChatGroupConfigs(
+    groupId: String,
+    types: java.util.EnumSet<com.hyphenate.chat.EMGroupManager.EMGroupConfigsType>,
+    configs: ChatGroupConfigs,
+):ChatGroup{
+    return suspendCoroutine{ continuation ->
+        asyncUpdateGroupConfigs(groupId,types,configs, ValueCallbackImpl(
+            onSuccess = {
+                continuation.resume(it)
+            },
+            onError = {code,message-> continuation.resumeWithException(ChatException(code, message)) }
+        ))
+    }
+}
+
+/**
+ * Suspend method for [ChatGroupManager.asyncAddGroupAdmin()]
+ * @return The group with the updated admin list.
+ */
+suspend fun ChatGroupManager.addChatGroupAdmin(
+    groupId: String,
+    memberId: String,
+):ChatGroup{
+    return suspendCoroutine{ continuation ->
+        asyncAddGroupAdmin(groupId,memberId, ValueCallbackImpl(
+            onSuccess = {
+                continuation.resume(it)
+            },
+            onError = {code,message-> continuation.resumeWithException(ChatException(code, message)) }
+        ))
+    }
+}
+
+/**
+ * Suspend method for [ChatGroupManager.asyncRemoveGroupAdmin()]
+ * @return The group with the updated admin list.
+ */
+suspend fun ChatGroupManager.removeChatGroupAdmin(
+    groupId: String,
+    memberId: String,
+):ChatGroup{
+    return suspendCoroutine{ continuation ->
+        asyncRemoveGroupAdmin(groupId,memberId, ValueCallbackImpl(
+            onSuccess = {
+                continuation.resume(it)
+            },
+            onError = {code,message-> continuation.resumeWithException(ChatException(code, message)) }
+        ))
+    }
+}

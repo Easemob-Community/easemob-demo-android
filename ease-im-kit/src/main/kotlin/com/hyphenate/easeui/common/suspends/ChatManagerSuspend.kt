@@ -368,6 +368,30 @@ suspend fun ChatManager.searchMessage(
     }
 }
 
+/**
+ * Suspend wrapper for [ChatManager.asyncLoadConversationMessagesWithKeyword], the API
+ * corresponding to iOS `loadMessages(withKeyword:)` which performs substring keyword matching.
+ */
+suspend fun ChatManager.loadConversationMessagesWithKeyword(
+    keyword:String,
+    timeStamp:Long,
+    sender:String?,
+    direction:ChatSearchDirection,
+    chatScope:ChatSearchScope
+):Map<String,List<String>>{
+    return suspendCoroutine { continuation ->
+        asyncLoadConversationMessagesWithKeyword(
+            keyword, timeStamp, sender, direction, chatScope,
+            ValueCallbackImpl(
+                onSuccess = { continuation.resume(it) },
+                onError = { code, message ->
+                    continuation.resumeWithException(ChatException(code, message))
+                }
+            )
+        )
+    }
+}
+
 suspend fun ChatManager.pinChatMessage(messageId: String?):Int{
     return suspendCoroutine { continuation ->
         messageId?.let {

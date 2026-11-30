@@ -28,7 +28,9 @@ object ChatUIKitMenuFilterHelper {
                     if (event == ChatUIKitConstant.MESSAGE_CUSTOM_ALERT){
                         customBody?.params?.let { map->
                             if (map.containsKey(ChatUIKitConstant.MESSAGE_CUSTOM_ALERT_TYPE)){
-                                if (map[ChatUIKitConstant.MESSAGE_CUSTOM_ALERT_TYPE] == ChatUIKitConstant.GROUP_WELCOME_MESSAGE){
+                                val alertType = map[ChatUIKitConstant.MESSAGE_CUSTOM_ALERT_TYPE]
+                                if (alertType == ChatUIKitConstant.GROUP_WELCOME_MESSAGE
+                                    || alertType == ChatUIKitConstant.GROUP_ADMIN_CHANGED){
                                     defaultFilterRow(helper)
                                 }
                             }

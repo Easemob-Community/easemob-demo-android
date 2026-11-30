@@ -234,7 +234,8 @@ abstract class ChatUIKitBaseRecyclerViewAdapter<T> :
         val old = mData
         if (old != null && data != null && old.isNotEmpty()) {
             val samePrefix = old.indices.all { index ->
-                old[index] === data.getOrNull(index) || isSameItem(old[index], data[index])
+                val newItem = data.getOrNull(index) ?: return@all false
+                old[index] === newItem || isSameItem(old[index], newItem)
             }
             if (samePrefix) {
                 synchronized(ChatUIKitBaseRecyclerViewAdapter::class.java) {

@@ -77,12 +77,13 @@ class ChatContactRepository: ChatUIKitContactListRepository() {
                     try {
                         val responseObject = JSONObject(responseInfo)
                         errorInfo = responseObject.getString("errorInfo")
-                        if (errorInfo.contains("App user does not exist")) {
-                            errorInfo = DemoApplication.getInstance().getString(R.string.demo_add_contact_not_exist)
-                        }
                     } catch (e: JSONException) {
                         e.printStackTrace()
                         errorInfo = responseInfo
+                    }
+                    // Unify the "user not found" prompt and keep it localized.
+                    if (code == 404 || errorInfo?.contains("does not exist", ignoreCase = true) == true) {
+                        errorInfo = DemoApplication.getInstance().getString(R.string.demo_add_contact_not_exist)
                     }
                     callBack.onError(code, errorInfo)
                 } else {

@@ -16,6 +16,7 @@ import com.hyphenate.chatdemo.viewmodel.ChatContactViewModel
 import com.hyphenate.chatdemo.viewmodel.PresenceViewModel
 import com.hyphenate.easeui.ChatUIKitClient
 import com.hyphenate.easeui.common.ChatClient
+import com.hyphenate.easeui.common.ChatError
 import com.hyphenate.easeui.common.ChatLog
 import com.hyphenate.easeui.common.bus.ChatUIKitFlowBus
 import com.hyphenate.easeui.common.extensions.dpToPx
@@ -146,10 +147,14 @@ class ConversationListFragment: ChatUIKitConversationListFragment() {
 
     override fun addContactFail(code: Int, error: String) {
         ChatLog.e("ConversationListFragment","ConversationListFragment addContactFail $code $error")
-        if (code == 200 ){
-            mContext.showToast(error)
-        }else if (code == 404){
-            mContext.showToast(error)
+        val message = when (code) {
+            ChatError.USER_NOT_FOUND -> getString(R.string.demo_add_contact_not_exist)
+            ChatError.USER_ALREADY_EXIST -> getString(R.string.demo_add_contact_already_exist)
+            404 -> getString(R.string.demo_add_contact_not_exist)
+            else -> error
+        }
+        if (message.isNotEmpty()) {
+            mContext.showToast(message)
         }
     }
 
