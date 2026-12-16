@@ -2,8 +2,10 @@ package com.hyphenate.chatdemo.ui.contact
 
 import androidx.lifecycle.ViewModelProvider
 import com.hyphenate.chatdemo.R
+import com.hyphenate.chatdemo.common.LocalNotifyHelper
 import com.hyphenate.chatdemo.viewmodel.ChatContactViewModel
 import com.hyphenate.easeui.common.ChatError
+import com.hyphenate.easeui.common.ChatMessage
 import com.hyphenate.easeui.common.extensions.showToast
 import com.hyphenate.easeui.feature.invitation.ChatUIKitNewRequestsActivity
 
@@ -25,6 +27,10 @@ class ChatNewRequestActivity : ChatUIKitNewRequestsActivity(){
         if (message.isNotEmpty()) {
             mContext.showToast(message)
         }
+    }
+    override fun agreeInviteSuccess(userId: String, msg: ChatMessage) {
+        LocalNotifyHelper.saveContactAddedGreetMessage(userId)
+        super.agreeInviteSuccess(userId, msg)
     }
 
 }

@@ -134,7 +134,7 @@ class ChatContactViewModel: ChatUIKitContactListViewModel() {
                 view?.addContactFail(e.errorCode,e.description)
             }
            .collect{
-                LocalNotifyHelper.createContactNotifyMessage(it)
+                LocalNotifyHelper.saveContactAddedGreetMessage(it)
                 view?.addContactSuccess(it)
             }
         }

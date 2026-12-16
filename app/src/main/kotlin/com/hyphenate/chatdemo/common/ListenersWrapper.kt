@@ -6,7 +6,6 @@ import com.hyphenate.chatdemo.DemoApplication
 import com.hyphenate.chatdemo.DemoHelper
 import com.hyphenate.chatdemo.ui.login.LoginActivity
 import com.hyphenate.easeui.ChatUIKitClient
-import com.hyphenate.easeui.common.ChatClient
 import com.hyphenate.easeui.common.ChatLog
 import com.hyphenate.easeui.common.ChatLoginExtensionInfo
 import com.hyphenate.easeui.common.ChatMessage
@@ -97,14 +96,7 @@ object ListenersWrapper {
     private val contactListener by lazy { object : ChatUIKitContactListener(){
 
         override fun onFriendRequestAccepted(username: String?) {
-            val notifyMsg = LocalNotifyHelper.createContactNotifyMessage(username)
-            notifyMsg?.let {
-                ChatClient.getInstance().chatManager().saveMessage(notifyMsg)
-                DemoHelper.getInstance().context.let {
-                    ChatUIKitFlowBus.with<ChatUIKitEvent>(ChatUIKitEvent.EVENT.ADD.name)
-                        .post(it.mainScope(), ChatUIKitEvent(ChatUIKitEvent.EVENT.ADD.name, ChatUIKitEvent.TYPE.CONTACT))
-                }
-            }
+            LocalNotifyHelper.saveContactAddedGreetMessage(username)
         }
 
         override fun onContactDeleted(username: String?) {

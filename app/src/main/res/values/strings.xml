@@ -207,6 +207,7 @@
     <string name="demo_add_contact_not_exist">User not found</string>
     <string name="demo_add_contact_already_exist">The user already exist</string>
     <string name="demo_contact_added_notify">You have added %1$s as a contact.</string>
+    <string name="demo_contact_added_greet">You have added %1$s to say hello.</string>
 
     <string name="demo_report_title">Report</string>
     <string name="demo_select_email">Please select an email application</string>
@@ -232,7 +233,7 @@
     <string name="demo_title_conversations">Chats</string>
     <string name="demo_title_contacts">Contacts</string>
     <string name="demo_chat_fraud_title">Demo only | Data cleared daily at 00:00</string>
-    <string name="demo_chat_fraud_prefix">Do not trust requests for transfers or prize claims. Be cautious of unknown callers and report suspicious activity immediately.</string>
+    <string name="demo_chat_fraud_prefix">Do not trust requests for transfers or prize claims. Be cautious of unknown callers. To report suspicious activity, tap </string>
     <string name="demo_chat_fraud_report">Report</string>
     <string name="demo_copy_success">Copied</string>
     <string name="demo_chat_fraud_report_toast">Thank you for your report and we will deal with it as soon as possible.</string>
