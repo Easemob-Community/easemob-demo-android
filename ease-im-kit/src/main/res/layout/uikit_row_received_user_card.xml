@@ -41,7 +41,7 @@
                 app:layout_constraintBottom_toTopOf="@id/show_line"
                 app:layout_constraintHorizontal_chainStyle="packed"
                 app:layout_constraintHorizontal_bias="0"
-                app:ease_radius="@dimen/ease_corner_extra_small"
+                app:ease_radius="@dimen/ease_chat_bubble_corner_radius"
                 app:image_shape_type="rectangle"
                 android:src="@drawable/uikit_default_avatar"
                 style="@style/ease_chat_row_receive_user_card_contact_avatar_style"/>

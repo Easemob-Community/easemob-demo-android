@@ -11,10 +11,9 @@ import com.hyphenate.chatdemo.R
 import kotlin.math.hypot
 
 /**
- * Tiled diagonal watermark for the chat background, aligned with the iOS
- * demo's ChatWatermarkView: 15sp bold text rotated -45 degrees, light mode
- * black at 5.5% alpha / dark mode white at 8% alpha, alternating rows offset
- * by half a column.
+ * Tiled diagonal watermark for the chat background: 12sp regular text
+ * rotated -40 degrees, light mode black at 5.5% alpha / dark mode white at
+ * 8% alpha, alternating rows offset by half a column.
  */
 class ChatWatermarkView @JvmOverloads constructor(
     context: Context,
@@ -22,8 +21,8 @@ class ChatWatermarkView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 15f * resources.displayMetrics.scaledDensity
-        typeface = Typeface.DEFAULT_BOLD
+        textSize = 12f * resources.displayMetrics.scaledDensity
+        typeface = Typeface.DEFAULT
     }
 
     init {
@@ -39,14 +38,14 @@ class ChatWatermarkView @JvmOverloads constructor(
         val text = context.getString(R.string.demo_chat_watermark)
         val density = resources.displayMetrics.density
         val columnSpacing = textPaint.measureText(text) + 48f * density
-        val rowSpacing = 80f * density
+        val rowSpacing = 58f * density
         val radius = hypot(width.toDouble(), height.toDouble()).toFloat() / 2f
 
         canvas.save()
-        // Same as iOS: move the origin to the view center, then rotate, and draw
+        // Move the origin to the view center, then rotate, and draw
         // the tiled text around the new origin so the pattern covers every corner.
         canvas.translate(width / 2f, height / 2f)
-        canvas.rotate(-45f)
+        canvas.rotate(-40f)
         var row = 0
         var y = -radius - rowSpacing
         while (y <= radius + rowSpacing) {

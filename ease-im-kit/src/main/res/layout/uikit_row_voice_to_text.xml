@@ -3,7 +3,7 @@
     android:id="@+id/voice_to_text_container"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginTop="6dp"
+    android:layout_marginTop="@dimen/ease_size_2"
     android:background="@drawable/uikit_voice_to_text_bg"
     android:orientation="vertical"
     android:paddingStart="10dp"

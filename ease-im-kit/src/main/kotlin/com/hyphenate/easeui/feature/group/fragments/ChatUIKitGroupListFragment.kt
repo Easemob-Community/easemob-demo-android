@@ -15,7 +15,8 @@ import com.hyphenate.easeui.common.ChatUIKitConstant
 import com.hyphenate.easeui.common.RefreshHeader
 import com.hyphenate.easeui.common.bus.ChatUIKitFlowBus
 import com.hyphenate.easeui.databinding.UikitFragmentGroupListBinding
-import com.hyphenate.easeui.feature.group.ChatUIKitGroupDetailActivity
+import com.hyphenate.easeui.feature.chat.activities.UIKitChatActivity
+import com.hyphenate.easeui.feature.chat.enums.ChatUIKitType
 import com.hyphenate.easeui.feature.group.adapter.ChatUIKitGroupListAdapter
 import com.hyphenate.easeui.feature.group.interfaces.IUIKitGroupResultView
 import com.hyphenate.easeui.interfaces.ChatUIKitGroupListener
@@ -175,7 +176,7 @@ open class ChatUIKitGroupListFragment: ChatUIKitBaseFragment<UikitFragmentGroupL
     }
 
     override fun onItemClick(view: View?, position: Int) {
-        startActivity(ChatUIKitGroupDetailActivity.createIntent(mContext, data[position].groupId))
+        UIKitChatActivity.actionStart(mContext, data[position].groupId, ChatUIKitType.GROUP_CHAT)
     }
 
     companion object {

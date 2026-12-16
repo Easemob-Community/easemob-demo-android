@@ -165,8 +165,15 @@ class ChatUIKitShowBigImageActivity : ChatUIKitBaseActivity<UikitActivityShowBig
     private fun onOriginalButtonClicked() {
         if (showingOriginal) {
             showingOriginal = false
-            if (thumbnailUri != null) {
-                display(thumbnailUri)
+            // Self-sent images usually have no local thumbnail (only received
+            // messages get one from the server): fall back to the original so
+            // switching to the large image never blanks the viewer.
+            val target = thumbnailUri
+                ?: (imageMessage?.body as? ChatImageMessageBody)?.localUri?.takeIf {
+                    ChatUIKitFileUtils.isFileExistByUri(this, it)
+                }
+            if (target != null) {
+                display(target)
             } else {
                 binding.image.setImageResource(default_res)
             }
@@ -241,7 +248,44 @@ class ChatUIKitShowBigImageActivity : ChatUIKitBaseActivity<UikitActivityShowBig
     }
 
     private fun onDownloadFailed() {
-        showOriginalButton(R.string.uikit_view_original_image)
+        // The SDK download may fail or report success without a local file for
+        // self-sent messages whose original is no longer on disk: fall back to
+        // streaming the remote original instead of leaving the viewer blank.
+        val remote = (imageMessage?.body as? ChatImageMessageBody)?.remoteUrl
+        if (!remote.isNullOrEmpty()) {
+            showingOriginal = true
+            displayRemoteOriginal(remote)
+            showOriginalButton(R.string.uikit_view_thumbnail_image)
+        } else {
+            showOriginalButton(R.string.uikit_view_original_image)
+        }
+    }
+
+    private fun displayRemoteOriginal(remoteUrl: String) {
+        // Not a local file: long-press save falls back to the thumbnail.
+        displayedUri = null
+        binding.image.setZoomable(false)
+        binding.image.setZoomable(true)
+        binding.image.load(remoteUrl) {
+            // Chat-file URLs require the same access token the SDK uses.
+            addHeader("Authorization", "Bearer ${ChatClient.getInstance().accessToken}")
+            crossfade(true)
+            error(default_res)
+            listener(onError = { _, _ ->
+                mContext.mainScope().launch {
+                    // Remote file is gone as well (expired on the server):
+                    // tell the user and restore the thumbnail view.
+                    showToast(R.string.uikit_image_expired)
+                    showingOriginal = false
+                    if (thumbnailUri != null) {
+                        display(thumbnailUri)
+                    } else {
+                        binding.image.setImageResource(default_res)
+                    }
+                    showOriginalButton(R.string.uikit_view_original_image)
+                }
+            })
+        }
     }
 
     private fun display(uri: Uri?) {

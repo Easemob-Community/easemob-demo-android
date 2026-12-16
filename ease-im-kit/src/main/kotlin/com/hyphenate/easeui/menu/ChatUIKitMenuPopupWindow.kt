@@ -223,8 +223,8 @@ class ChatUIKitMenuPopupWindow(
             iv_arrow?.visibility = View.VISIBLE
             iv_arrow_up?.visibility = View.GONE
             if (enableReaction == true && message?.status() == ChatMessageStatus.SUCCESS){
-                ly_top?.visibility = View.VISIBLE
-                ly_bottom?.visibility = View.GONE
+                ly_top?.visibility = View.GONE
+                ly_bottom?.visibility = View.VISIBLE
             }
             arrowView = iv_arrow
         } else {
@@ -317,33 +317,15 @@ class ChatUIKitMenuPopupWindow(
 
     fun addReactionView(view: View){
         this.reactionView = view
-        val statusHeight = SelectUtils.statusHeight
-
-        val location = IntArray(2)
-        msgView.getLocationOnScreen(location)
-        val topUI = location[1] > mHeight + statusHeight
-
-        if (topUI) {
-            ly_bottom?.removeAllViews()
-            ly_top?.let { layout->
-                layout.removeAllViews()
-                layout.addView(view)
-            }
-            reactionView?.let {
-                v_top_divider?.visibility = View.VISIBLE
-                v_bottom_divider?.visibility = View.GONE
-            }
-        } else {
-            ly_top?.removeAllViews()
-            ly_bottom?.let { layout->
-                layout.removeAllViews()
-                layout.addView(view)
-            }
-            reactionView?.let {
-                v_top_divider?.visibility = View.GONE
-                v_bottom_divider?.visibility = View.VISIBLE
-            }
+        // The reaction bar always sits below the action menu, whichever side
+        // of the message the popup appears on.
+        ly_top?.removeAllViews()
+        ly_bottom?.let { layout->
+            layout.removeAllViews()
+            layout.addView(view)
         }
+        v_top_divider?.visibility = View.GONE
+        v_bottom_divider?.visibility = View.VISIBLE
     }
 
     fun clearReactionView(){

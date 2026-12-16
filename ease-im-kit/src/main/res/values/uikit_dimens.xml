@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="ease_corner_extra_small">4dp</dimen>
+    <dimen name="ease_chat_bubble_corner_radius">8dp</dimen>
     <dimen name="ease_corner_small">8dp</dimen>
     <dimen name="ease_corner_medium">12dp</dimen>
     <dimen name="ease_corner_large">16dp</dimen>

@@ -400,9 +400,10 @@ class MainActivity : BaseInitActivity<ActivityMainBinding>(), NavigationBarView.
                         showToast(R.string.em_main_add_contact_success)
                     }
                 }else{
-                    runOnUiThread{
-                        showToast(errorMessage.toString())
-                    }
+                    // The add-contact flow already shows a localized error via
+                    // the fragment's addContactFail; a second toast with the raw
+                    // server message would duplicate it in the wrong language.
+                    ChatLog.e(TAG, "add contact error: $errorCode $errorMessage")
                 }
             }
             else -> {}

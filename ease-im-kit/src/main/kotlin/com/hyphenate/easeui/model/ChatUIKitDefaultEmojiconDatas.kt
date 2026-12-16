@@ -61,10 +61,10 @@ object ChatUIKitDefaultEmojiIconData {
     )
     val defaultReactions = arrayOf(
         ChatUIKitReaction(ChatUIKitEmojiHelper.ee_33, R.drawable.emoji_33, type = ChatUIKitReactionType.DEFAULT),
-        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_40, R.drawable.emoji_40, type = ChatUIKitReactionType.DEFAULT),
-        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_3, R.drawable.emoji_3, type = ChatUIKitReactionType.DEFAULT),
-        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_22, R.drawable.emoji_22, type = ChatUIKitReactionType.DEFAULT),
-        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_11, R.drawable.emoji_11, type = ChatUIKitReactionType.DEFAULT),
+        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_39, R.drawable.emoji_39, type = ChatUIKitReactionType.DEFAULT),
+        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_2, R.drawable.emoji_2, type = ChatUIKitReactionType.DEFAULT),
+        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_26, R.drawable.emoji_26, type = ChatUIKitReactionType.DEFAULT),
+        ChatUIKitReaction(ChatUIKitEmojiHelper.ee_32, R.drawable.emoji_32, type = ChatUIKitReactionType.DEFAULT),
         ChatUIKitReaction(ChatUIKitEmojiHelper.ee_49, R.drawable.emoji_49, type = ChatUIKitReactionType.DEFAULT)
     )
     private val icons = intArrayOf(

@@ -7,6 +7,8 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/message_list"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/ease_size_16" />
 
 </com.hyphenate.easeui.widget.RefreshLayout>

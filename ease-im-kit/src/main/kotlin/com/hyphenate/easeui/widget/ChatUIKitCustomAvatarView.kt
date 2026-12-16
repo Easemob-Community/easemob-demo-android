@@ -30,6 +30,11 @@ class ChatUIKitCustomAvatarView : ConstraintLayout{
         init()
     }
     private fun init() {
+        // The presence badge overflows the avatar bounds by design.
+        clipChildren = false
+        clipToPadding = false
+        mViewBinding.root.clipChildren = false
+        mViewBinding.root.clipToPadding = false
         setOnClickListener { v ->
             if (listener != null) {
                 listener?.onPresenceClick(v)

@@ -18,7 +18,7 @@
             android:layout_width="100dp"
             android:layout_height="100dp"
             android:layout_gravity="center"
-            android:src="@drawable/icon_logo"/>
+            android:src="@mipmap/ic_launcher"/>
 
         <TextView
             android:text="@string/splash_title"

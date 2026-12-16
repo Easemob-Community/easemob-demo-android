@@ -161,10 +161,10 @@ class AboutMeFragment: ChatUIKitBaseFragment<DemoFragmentAboutMeBinding>(), View
         binding?.run {
             var name:String? = ChatClient.getInstance().currentUser
             val id = getString(R.string.main_about_me_id,ChatClient.getInstance().currentUser)
-            ChatUIKitClient.getConfig()?.avatarConfig?.setStatusStyle(epPresence.getStatusView(),4.dpToPx(mContext),
+            ChatUIKitClient.getConfig()?.avatarConfig?.setStatusStyle(epPresence.getStatusView(),2.dpToPx(mContext),
                 ContextCompat.getColor(mContext, com.hyphenate.easeui.R.color.ease_color_background))
-            epPresence.setPresenceStatusMargin(end = -4, bottom = -4)
-            epPresence.setPresenceStatusSize(resources.getDimensionPixelSize(com.hyphenate.easeui.R.dimen.ease_contact_status_icon_size))
+            epPresence.setPresenceStatusMargin(end = 0, bottom = 0)
+            epPresence.setPresenceStatusSize(20.dpToPx(mContext))
 
             val layoutParams = epPresence.getUserAvatar().layoutParams
             layoutParams.width = 64.dpToPx(mContext)

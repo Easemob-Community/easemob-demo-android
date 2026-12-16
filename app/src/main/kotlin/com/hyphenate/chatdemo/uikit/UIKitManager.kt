@@ -155,8 +155,9 @@ object UIKitManager {
 
     fun setUIKitConfigs(context: Context) {
         ChatUIKitClient.getConfig()?.avatarConfig?.let {
-            it.avatarShape = ChatUIKitImageView.ShapeType.RECTANGLE
-            it.avatarRadius = context.resources.getDimensionPixelSize(com.hyphenate.easeui.R.dimen.ease_corner_extra_small)
+            it.avatarShape = ChatUIKitImageView.ShapeType.ROUND
         }
+        // 收到好友申请时保存到本地系统消息，保留待处理/已通过/已拒绝历史记录。
+        ChatUIKitClient.getConfig()?.systemMsgConfig?.useDefaultContactSystemMsg = true
     }
 }
