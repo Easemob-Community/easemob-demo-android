@@ -1,6 +1,8 @@
 package com.hyphenate.easeui.feature.chat.controllers
 
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
 import com.hyphenate.easeui.ChatUIKitClient
 import com.hyphenate.easeui.R
 import com.hyphenate.easeui.common.ChatMessage
@@ -40,8 +42,17 @@ object ChatUIKitAddExtendFunctionViewController{
     }
 
     private fun addReplyView(view: ChatUIKitRowText, message: ChatMessage?, listener: OnMessageReplyViewClickListener?) {
-        val replyView = ChatUIKitMessageReplyView(view.context, isSender = message?.isSend() ?: false)
-        view.addChildToTopBubbleLayout(replyView)
+        val isSend = message?.isSend() ?: false
+        val replyView = ChatUIKitMessageReplyView(view.context, isSender = isSend)
+        // Quoted message block sits below the bubble, aligned with it.
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.gravity = if (isSend) Gravity.END else Gravity.START
+        params.topMargin = view.context.resources.getDimensionPixelSize(R.dimen.ease_size_4)
+        replyView.layoutParams = params
+        view.addChildToBottomBubbleLayout(replyView, 0)
         replyView.setOnMessageReplyViewClickListener(listener)
         replyView.visibility = View.GONE
         val isLoaded = replyView.updateMessageInfo(message)
